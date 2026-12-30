@@ -19,6 +19,8 @@ export interface TerrainLayer {
   /** Metres per repeat of the texture. */
   tiling: number;
   normalStrength: number;
+  /** How deep its relief is (m), from the height in its colour's alpha: near the camera its stones stand out (`TerrainMaterial.parallax`). Absent or 0: flat. */
+  depth?: number;
   /** Multiplies the texture's roughness. */
   roughness: number;
   tint: [number, number, number];
@@ -34,6 +36,9 @@ export interface TerrainLayer {
   noise: number;
 }
 
+/** How deep the relief of each ground made in code is (m). Grass and snow have none: it would not show. */
+const GROUND_DEPTHS: Partial<Record<GroundKind, number>> = { cobble: 0.045, gravel: 0.04, rock: 0.1, dirt: 0.04, forest: 0.03, sand: 0.02 };
+
 /** The terrain's layers: new ones, and where their rules place them. */
 export class TerrainLayers {
   /**
@@ -45,10 +50,15 @@ export class TerrainLayers {
    */
   static make(name: string, ground: GroundKind, rules: Partial<TerrainLayer> = {}): TerrainLayer {
     return {
-      name, ground, tiling: 6, normalStrength: 1, roughness: 1, tint: [1, 1, 1], auto: true,
+      name, ground, tiling: 6, normalStrength: 1, depth: TerrainLayers.depthOf(ground), roughness: 1, tint: [1, 1, 1], auto: true,
       height: [-1000, 1000], heightBlend: 3, slope: [0, 90], slopeBlend: 3, noise: 4,
       ...rules,
     };
+  }
+
+  /** The depth (m) a layer of a ground starts with (`TerrainLayer.depth`). */
+  static depthOf(ground: GroundKind): number {
+    return GROUND_DEPTHS[ground] ?? 0;
   }
 
   /**
@@ -114,7 +124,7 @@ export class TerrainLayers {
     layers.slice(0, MAX_TERRAIN_LAYERS).forEach((l, i) => {
       tiling.set([l.tiling, l.normalStrength, l.roughness, l.auto ? 1 : 0], i * 4);
       height.set([l.height[0], l.height[1], l.heightBlend, l.noise], i * 4);
-      slope.set([l.slope[0], l.slope[1], l.slopeBlend, 0], i * 4);
+      slope.set([l.slope[0], l.slope[1], l.slopeBlend, l.depth ?? 0], i * 4);
       tint.set([l.tint[0], l.tint[1], l.tint[2], 1], i * 4);
     });
     return { tiling, height, slope, tint };

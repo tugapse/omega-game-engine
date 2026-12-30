@@ -29,6 +29,7 @@
 
 ### Added
 
+- Depth of terrain layers: `TerrainLayer.depth` (m) draws the ground near the camera with parallax, so cobbles and stones stand out and hide each other. Layers made with `TerrainLayers.make` start with the depth of their ground; saved ones stay flat until they are given one. `TerrainMaterial.parallax` and `EngineQuality.host.parallax` turn it off, as Low and Medium do.
 - Own light of lit materials: `emissiveColor` and `emissiveStrength`, for flames and lit windows. glTF files bring theirs (`emissiveFactor`, `KHR_materials_emissive_strength`).
 - Point and spot lights cost next to nothing where they do not reach.
 - Rocks and stones from props that tell their size (`PropBinHeader.metres`) are that big on a terrain, whatever the size of the outcrop: a boulder as tall as a person or a cliff. They sit on the lowest ground under them and do not stand inside each other. Props baked without it are sized as before.

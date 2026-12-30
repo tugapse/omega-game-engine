@@ -102,6 +102,7 @@ export class TerrainShader extends LitShader {
     return [
       `LAYERS ${this.layerCount}`,
       ...(this.triplanar ? ['TRIPLANAR'] : []),
+      ...(this.parallax ? ['PARALLAX'] : []),
       ...(this.cave ? ['CAVE'] : []),
       ...(!this.cave && this._caveShapes?.count ? ['CAVE_CUT'] : []),
     ];
@@ -114,13 +115,18 @@ export class TerrainShader extends LitShader {
     return EngineQuality.pick(this.material.triplanar, 'triplanar');
   }
 
+  /** Whether any layer's relief is drawn with depth now: the ground has a depth, and neither the material nor the host's quality leaves it out. */
+  get parallax(): boolean {
+    return !this.cave && EngineQuality.pick(this.material.parallax, 'parallax') && this.material.hasDepth;
+  }
+
   /**
    * Uploads all necessary data (material uniforms, texture bindings, chunk-specific data)
    * to the active shader program for the current frame.
    */
   override loadDataIntoShader(): void {
     if (!this.material || !this.shaderProgram) return;
-    // The host's triplanar, the number of layers or the caves changed: this frame is drawn as before.
+    // The host's triplanar or parallax, the number of layers or the caves changed: this frame is drawn as before.
     this.useDefines(this.parts);
     Shader.prototype.loadDataIntoShader.call(this);
     const gl = this.gl;

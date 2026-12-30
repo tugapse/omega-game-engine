@@ -63,6 +63,8 @@ export class TerrainMaterial extends LitMaterial {
    * @property {boolean} triplanar If true, projects textures from the sides on steep slopes.
    */
   public triplanar = true;
+  /** Draws the layers that have a `depth` with it, near the camera. Costs up to 20 reads more a pixel there. */
+  public parallax = true;
   /**
    * @property {[number, number, number, number]} brush Defines the editing brush parameters: world x, z, radius, shown (1/0). This is not saved.
    */
@@ -198,6 +200,7 @@ export class TerrainMaterial extends LitMaterial {
       heightBlend: this.heightBlend,
       macroVariation: this.macroVariation,
       triplanar: this.triplanar,
+      parallax: this.parallax,
       textureSize: this.textureSize,
     };
   }
@@ -214,8 +217,14 @@ export class TerrainMaterial extends LitMaterial {
     if (typeof j.heightBlend === 'number') this.heightBlend = j.heightBlend;
     if (typeof j.macroVariation === 'number') this.macroVariation = j.macroVariation;
     if (typeof j.triplanar === 'boolean') this.triplanar = j.triplanar;
+    if (typeof j.parallax === 'boolean') this.parallax = j.parallax;
     if (typeof j.textureSize === 'number') this.textureSize = j.textureSize;
     this.changed(true);
+  }
+
+  /** Whether any layer that shows has a depth (the guide's grid is flat). */
+  get hasDepth(): boolean {
+    return !this.guide && this.layers.some((l, i) => i < MAX_TERRAIN_LAYERS && (l.depth ?? 0) > 0);
   }
 
   /** Changes whenever `groundColor` may. */

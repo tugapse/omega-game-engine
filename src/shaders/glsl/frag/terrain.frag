@@ -26,7 +26,7 @@ uniform vec4 u_layerBiome[MAX_LAYERS];        // per layer, 1 where each biome l
 
 uniform vec4 u_layerTiling[MAX_LAYERS];   // metres per repeat, normal strength, roughness, auto (1/0)
 uniform vec4 u_layerHeight[MAX_LAYERS];   // min, max, blend (m), noise (m)
-uniform vec4 u_layerSlope[MAX_LAYERS];    // min, max, blend (degrees), 0
+uniform vec4 u_layerSlope[MAX_LAYERS];    // min, max, blend (degrees), depth of its relief (m)
 uniform vec4 u_layerTint[MAX_LAYERS];     // rgb tint, 0
 uniform float u_heightBlend;              // depth of the blend by texture height (0 = plain mix)
 uniform float u_terrainBaseY;             // world height of the terrain's origin
@@ -133,6 +133,9 @@ out vec4 fragColor;
 @INCLUDE_UTIL_FUNC
 @INCLUDE_LIGHT_FUNC
 @INCLUDE_FOG_FUNC
+#ifdef PARALLAX
+@INCLUDE_PARALLAX_FUNC
+#endif
 
 float band(float x, float lo, float hi, float blend) {
     float b = max(blend, 0.0001);
@@ -155,6 +158,9 @@ float ruleCover(int i, float height, float slope, float n, vec4 biome) {
 // sizes in the same place of the list: what `texture` worked out from them would draw lines.
 vec3 acrossX, acrossY;
 
+// Where the ground is read, seen from above: the pixel's place, moved by the parallax.
+vec2 groundAt;
+
 vec4 layerTexel(highp sampler2DArray tex, int i, vec2 at, vec2 dx, vec2 dy, float scale) {
     return textureGrad(tex, vec3(at * scale, float(i)), dx * scale, dy * scale);
 }
@@ -162,7 +168,7 @@ vec4 layerTexel(highp sampler2DArray tex, int i, vec2 at, vec2 dx, vec2 dy, floa
 // Triplanar fades into the plain top view with `tri` (0 to 1).
 vec4 sampleLayer(highp sampler2DArray tex, int i, vec3 p, vec3 blend, float tri) {
     float scale = 1.0 / max(u_layerTiling[i].x, 0.01);
-    vec4 top = layerTexel(tex, i, p.xz, acrossX.xz, acrossY.xz, scale);
+    vec4 top = layerTexel(tex, i, groundAt, acrossX.xz, acrossY.xz, scale);
     if (tri <= 0.0) return top;
     vec4 sides = layerTexel(tex, i, p.zy, acrossX.zy, acrossY.zy, scale) * blend.x
                + top * blend.y
@@ -185,7 +191,7 @@ void addLayer(inout Ground ground, int i, vec3 albedo, float share, float near, 
     // Far away, the normal map's smallest mip (one texel, its average: about
     // flat, its mean roughness), which every pixel shares in the cache.
     vec4 nm = near < 1.0 ? textureLod(u_layerNormal, vec3(0.5, 0.5, float(i)), 16.0) : vec4(0.0);
-    if (near > 0.0) nm = mix(nm, layerTexel(u_layerNormal, i, v_position.xz, acrossX.xz, acrossY.xz, scale), near);
+    if (near > 0.0) nm = mix(nm, layerTexel(u_layerNormal, i, groundAt, acrossX.xz, acrossY.xz, scale), near);
     ground.color += pow(albedo + 0.0001, vec3(2.2)) * u_layerTint[i].rgb * share;
     ground.detail += vec3((nm.rg * 2.0 - 1.0) * own.y, nm.b * 2.0 - 1.0) * share;
     if (flank > 0.0) {
@@ -206,6 +212,7 @@ void main() {
 #endif
     acrossX = dFdx(v_position);
     acrossY = dFdy(v_position);
+    groundAt = v_position.xz;
     vec3 geo = normalize(v_normal);
     float slope = degrees(acos(clamp(geo.y, 0.0, 1.0)));
     float height = v_position.y - u_terrainBaseY;
@@ -263,6 +270,16 @@ void main() {
     float flank = tri * near;   // their relief shows only near
     vec3 tb = pow(abs(geo), vec3(4.0));
     tb /= max(tb.x + tb.y + tb.z, 0.0001);
+
+#ifdef PARALLAX
+    {
+        // By the heights of the strongest layer; none where another is about as strong, so its edge does not jump.
+        vec3 view = v_position - u_cameraPosition;
+        float away = length(view), depth = parallaxDepth(u_layerSlope[layer.x].w, away, weight.x - weight.y, smoothstep(0.7, 0.85, geo.y));
+        float scale = 1.0 / max(u_layerTiling[layer.x].x, 0.01);
+        if (depth > 0.0005) groundAt += parallaxShift(u_layerAlbedo, float(layer.x), v_position.xz, view / away, geo, depth, scale, acrossX.xz, acrossY.xz);
+    }
+#endif
 
     // A texel adds at most u_heightBlend to its layer's score, so a layer this
     // far under the strongest can never reach the blend: it is not sampled.
