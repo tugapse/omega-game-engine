@@ -197,4 +197,16 @@ describe('behaviour lifecycle', () => {
     expect(json).not.toContain('playPhase');
     expect(json).not.toContain('cleanups');
   });
+
+  it('updates the main camera of the scene once a frame, as any entity', () => {
+    const log: string[] = [], scene = new Scene(), camera = new Camera();
+    camera.addBehaviour(new Recorder('camera', log));
+    scene.addEntity(camera);
+    const before = Camera.mainCamera;
+    Camera.setMainCamera(camera);
+    scene.isRunning = true;
+    scene.update(0.016);
+    Camera.setMainCamera(before);
+    expect(log).toEqual(['camera start', 'camera ready', 'camera update 0.016']);
+  });
 });

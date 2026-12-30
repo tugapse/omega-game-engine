@@ -46,6 +46,7 @@
 
 ### Fixed
 
+- The behaviours of a scene's main camera ran twice a frame in a game, so a camera's script moved at twice its speed.
 - Outcrops lie along the hillside, as they were meant to: they ran down it, with their narrow side out of the slope.
 - Rocks of a terrain's library appear as soon as their props load: the ground made before that stayed without them.
 - Steep ground of terrains keeps the texture it has from its sides at any distance: past the detail distance it was drawn from above, in streaks.
