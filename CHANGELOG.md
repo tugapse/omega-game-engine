@@ -16,6 +16,14 @@
 - New grass (`TerrainGrassBehaviour`) starts with the Meadow kind and 8 tufts a square metre, and the grass presets have thin blades. Grass saved in scenes keeps its kinds, density and shape. `EngineQuality`'s grass densities went up to match.
 - The generated grounds are drawn as they are seen from above: blades of grass, stones one by one on gravel, clods and pebbles on dirt, broken beds on rock, ripples and grains on sand. Steep ground shows its relief too: the normal maps are seen from the sides, as the colours were.
 
+- Faster frames, most of all with a terrain:
+  - Grass blades of all the tiles in sight are drawn together, one draw for each mesh and look (`BladeBatches`), not one for each tile.
+  - A terrain blends the three strongest layers of each pixel and reads only those, not all eight.
+  - Soft shadows take 5 reads where they agree, well in the light or in the shade, and 16 only at the edges.
+  - Clouds with a volume are drawn over twice as many frames.
+  - The species of a terrain's trees are worked out only when they change, and clouds no longer ask the GPU for its state.
+- With FXAA, a picture smaller than the screen (`renderScale`, dynamic resolution) is sharpened as it is stretched.
+
 ### Added
 
 - Rocks and stones from props that tell their size (`PropBinHeader.metres`) are that big on a terrain, whatever the size of the outcrop: a boulder as tall as a person or a cliff. They sit on the lowest ground under them and do not stand inside each other. Props baked without it are sized as before.

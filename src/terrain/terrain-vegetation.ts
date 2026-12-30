@@ -148,7 +148,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     super();
     this.species = species ?? BuiltinTrees.species();
     this.library = new PropLibrary(gl);
-    this._serializationIgnoreKeys.push('madeNow', 'gl', 'species', 'chunks', 'speciesVersion', 'cover', 'library', 'scattered', 'entries', 'wind', 'field', 'looks', 'looksKey', 'generation');
+    this._serializationIgnoreKeys.push('madeNow', 'resolvedFor', 'resolvedFrom', 'gl', 'species', 'chunks', 'speciesVersion', 'cover', 'library', 'scattered', 'entries', 'wind', 'field', 'looks', 'looksKey', 'generation');
   }
 
   /**
@@ -221,6 +221,10 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     this.speciesVersion++;
   }
 
+  /** What `scattered` was worked out for. */
+  private resolvedFor = '';
+  private resolvedFrom: VegetationSpecies[] | null = null;
+
   /** Tiles made by the last refresh. */
   private madeNow = 0;
 
@@ -255,8 +259,14 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     // The host's tree density changes the key: the chunks are scattered again, `limit` a frame.
     const density = Math.min(EngineQuality.scale(this.density, 'treeDensity'), 1);
     const options: Partial<ScatterOptions> = { seed: this.seed, density, cell: this.cell, water: this.water, woods: this.woods, open: this.open, fill: this.autoFill };
-    const species = this.resolveSpecies();
     const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.autoFill}:${this.speciesVersion}:${this.impostors}:${this.roundLight}:${this.libraryKey}`;
+    // Worked out again only when something they come from changed, not every frame.
+    if (numbers !== this.resolvedFor || this.species !== this.resolvedFrom) {
+      this.resolveSpecies();
+      this.resolvedFor = numbers;
+      this.resolvedFrom = this.species;
+    }
+    const species = this.scattered;
     const present = new Set<string>();
     let built = 0;
     for (const c of terrain.grid.all()) {

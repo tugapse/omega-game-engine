@@ -12,7 +12,6 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { Color } from '../core/color';
 import type { MeshData } from '../core/mesh';
-import type { BladesLook } from '../behaviours/renderer/instanced-mesh-renderer-behaviour';
 import { INSTANCE_FLOATS } from '../core/render/instancing';
 import { EngineQuality, TerrainQuality } from '../core/render/engine-quality';
 import { Camera } from '../entities/camera';
@@ -21,6 +20,7 @@ import { TerrainBehaviour } from './terrain-behaviour';
 import { BUILTIN_PROP, PropLibrary, TerrainPropEntry } from './terrain-prop-entries';
 import { MarkedKind, PaintedKinds } from './painted-kinds';
 import { PropTiles } from './terrain-prop-tiles';
+import { BladeBatches, GroundColor } from './grass/blade-batches';
 import { BLADE_LEVELS, CARPET_PATCH, GrassBlades } from './grass/grass-blades';
 import { GrassField, GrassPart } from './grass/grass-field';
 import { BladeTufts, GrassDress, GrassHost, GrassLevel, PlainTufts, PropTufts, TuftLook, TuftLooks } from './grass/grass-parts';
@@ -127,6 +127,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
 
   private readonly tufts = new GrassField();
   private readonly short = new GrassField();
+  private readonly batches = new BladeBatches();
   private version = 0;
   private drawnKinds: DrawnKind[] = [];
   private kindsKey = '';
@@ -148,7 +149,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     this.library = new PropLibrary(gl);
     this.kinds = [structuredClone(GRASS_PRESETS[0])];
     this.density = GRASS_DENSITY;
-    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tufts', 'short', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey', 'carpetDress', 'carpetKey', 'carpetMesh', 'library', 'entries');
+    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tufts', 'short', 'batches', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey', 'carpetDress', 'carpetKey', 'carpetMesh', 'library', 'entries');
   }
 
   /**
@@ -373,12 +374,12 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   }
 
   /** The colour of the ground of a tile, as its layers look when it is asked for. */
-  private groundAt(terrain: TerrainBehaviour, tx: number, tz: number, size: number, layers: readonly number[] = this.layers): () => BladesLook['ground'] {
+  private groundAt(terrain: TerrainBehaviour, tx: number, tz: number, size: number, layers: readonly number[] = this.layers): () => GroundColor {
     const m = terrain.material, sum = new Float32Array(8), one = new Float32Array(8);
     for (const [u, v] of [[0.5, 0.5], [0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]]) terrain.layerWeightsAt((tx + u) * size, (tz + v) * size, one).forEach((w, i) => { sum[i] += w; });
     // That of the grass's own layers where there are any: at an edge it is on them.
     const own = sum.map((w, i) => (layers.includes(i) ? w : 0)), weights = own.some((w) => w > 0.05) ? own : sum;
-    let stamp = '', ground: BladesLook['ground'] = [0, 0, 0, 0];
+    let stamp = '', ground: GroundColor = [0, 0, 0, 0];
     return () => {
       const now = m.groundStamp;
       if (now !== stamp) {
@@ -391,7 +392,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   }
 
   private get host(): GrassHost {
-    return { gl: this.gl, parent: this.parent!, wind: this.wind };
+    return { gl: this.gl, parent: this.parent!, wind: this.wind, batches: this.batches };
   }
 
   /**
@@ -437,14 +438,14 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   }
 
   /** Built-in tufts of one kind on a tile. */
-  private kindPart(terrain: TerrainBehaviour, kind: DrawnKind, data: Float32Array, count: number, radius: number, ground: () => BladesLook['ground']): GrassPart {
+  private kindPart(terrain: TerrainBehaviour, kind: DrawnKind, data: Float32Array, count: number, radius: number, ground: () => GroundColor): GrassPart {
     const look = TuftLooks.dyed(kind.dress), k = radius / 60;
     if (kind.mesh) return new PlainTufts(this.host, kind.mesh, look, data, count);
     return this.bladePart(terrain, kind.levels.map((l) => ({ mesh: l.mesh, from: l.from * k, to: l.to * k })), look, data, count, radius, ground);
   }
 
   /** Tufts at their levels of detail, on the slope and in the colour of their ground. */
-  private bladePart(terrain: TerrainBehaviour, levels: GrassLevel[], look: TuftLook, data: Float32Array, count: number, radius: number, ground: () => BladesLook['ground']): GrassPart {
+  private bladePart(terrain: TerrainBehaviour, levels: GrassLevel[], look: TuftLook, data: Float32Array, count: number, radius: number, ground: () => GroundColor): GrassPart {
     GrassPatches.write(data, count, this.seed);
     GrassSlope.write(terrain.grid, data, count);
     return new BladeTufts(this.host, levels, look, data, count, [radius * 0.7, radius], ground);

@@ -24,24 +24,25 @@ int cubeFace(vec3 v) {
     return v.z > 0.0 ? 4 : 5;
 }
 
+// Where the taps of soft shadows are. The first five are one in the middle and four far apart.
+const vec2 SHADOW_DISK[16] = vec2[](
+    vec2(0.14383161, -0.14100790), vec2(-0.94201624, -0.39906216),
+    vec2(0.94558609, -0.76890725), vec2(0.97484398, 0.75648379),
+    vec2(-0.24188840, 0.99706507), vec2(-0.09418410, -0.92938870),
+    vec2(0.34495938, 0.29387760), vec2(-0.91588581, 0.45778432),
+    vec2(-0.81544232, -0.87912464), vec2(-0.38277543, 0.27676845),
+    vec2(0.44323325, -0.97511554), vec2(0.53742981, -0.47373420),
+    vec2(-0.26496911, -0.41893023), vec2(0.79197514, 0.19090188),
+    vec2(-0.81409555, 0.14304622), vec2(0.19984126, 0.78641367)
+);
+
 // PCF inside one atlas tile: 1 tap (hard), 4 taps on a grid, or 16 rotated
-// Poisson taps; each tap is a hardware 2x2 comparison. Returns 1 lit, 0 shadowed.
+// Poisson taps, fewer where the first agree; each tap is a hardware 2x2 comparison. Returns 1 lit, 0 shadowed.
 float sampleShadowView(int view, vec3 position, float depthBias) {
     vec4 clip = u_shadowMatrix[view] * vec4(position, 1.0);
     if (clip.w <= 0.0) return 1.0;
     vec3 p = clip.xyz / clip.w * 0.5 + 0.5;
     if (p.z > 1.0 || p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0) return 1.0;
-
-    vec2 poissonDisk[16] = vec2[](
-        vec2(-0.94201624, -0.39906216), vec2(0.94558609, -0.76890725),
-        vec2(-0.09418410, -0.92938870), vec2(0.34495938, 0.29387760),
-        vec2(-0.91588581, 0.45778432), vec2(-0.81544232, -0.87912464),
-        vec2(-0.38277543, 0.27676845), vec2(0.97484398, 0.75648379),
-        vec2(0.44323325, -0.97511554), vec2(0.53742981, -0.47373420),
-        vec2(-0.26496911, -0.41893023), vec2(0.79197514, 0.19090188),
-        vec2(-0.24188840, 0.99706507), vec2(-0.81409555, 0.14304622),
-        vec2(0.19984126, 0.78641367), vec2(0.14383161, -0.14100790)
-    );
 
     vec4 rect = u_shadowRect[view];
     float texel = u_shadowAtlas.x;
@@ -70,11 +71,12 @@ float sampleShadowView(int view, vec3 position, float depthBias) {
     float angle = rand(p.xy) * 6.283185;
     float c = cos(angle);
     float s = sin(angle);
+    mat2 turn = mat2(c, s, -s, c) * radius;
     float lit = 0.0;
-    for (int i = 0; i < 16; i++) {
-        vec2 o = vec2(poissonDisk[i].x * c - poissonDisk[i].y * s, poissonDisk[i].x * s + poissonDisk[i].y * c);
-        lit += texture(u_shadowAtlasMap, vec3(clamp(uv + o * radius, lo, hi), ref));
-    }
+    for (int i = 0; i < 5; i++) lit += texture(u_shadowAtlasMap, vec3(clamp(uv + turn * SHADOW_DISK[i], lo, hi), ref));
+    // Well in the light or in the shade, as most places are: only the edges need the others.
+    if (lit <= 0.0 || lit >= 5.0) return lit / 5.0;
+    for (int i = 5; i < 16; i++) lit += texture(u_shadowAtlasMap, vec3(clamp(uv + turn * SHADOW_DISK[i], lo, hi), ref));
     return lit / 16.0;
 }
 

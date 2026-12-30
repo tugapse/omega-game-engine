@@ -219,7 +219,7 @@ describe('behaviours', () => {
       const { g, parts } = await grown({ metres: 0.3, tint: [0.5, 0.4, 0.1] });
       for (const p of parts) {
         expect(p.levels.map((l: any) => [l.from, l.to])).toEqual([[0, 20], [20, Infinity]]);
-        for (const r of p.renderers) {
+        for (const r of p.batches) {
           if (!r) continue;
           expect(r.prop).toBe(true);
           expect(r.blades.edge).toEqual([42, 60]);
@@ -228,7 +228,7 @@ describe('behaviours', () => {
         }
       }
       // A box 1 high: its scale is its height, more or less in patches.
-      const { data, count } = parts[0], tall = Array.from({ length: count }, (_, i) => data[i * INSTANCE_FLOATS + 5]);
+      const { count, patches: [{ data }] } = parts[0], tall = Array.from({ length: count }, (_, i) => data[i * INSTANCE_FLOATS + 5]);
       expect(Math.max(...tall)).toBeLessThan(0.3 * 1.5);
       expect(Math.max(...tall)).toBeGreaterThan(0.2);
       expect((g as any).dressCarpet().material.color.r).toBeCloseTo(0.5);
