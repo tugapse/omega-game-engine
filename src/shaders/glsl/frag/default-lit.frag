@@ -26,8 +26,8 @@ in vec4 v_instanceColor;
 in float v_tint;
 #endif
 #ifdef PROP
-// Baked tint (0.5 = as is) and AO.
-in vec2 v_prop;
+// Baked tint (0.5 = as is), AO and, on grass, how far up the blade it is.
+in vec3 v_prop;
 #endif
 #ifdef ALPHA_CUT
 // Texels with less alpha are not drawn (leaf cards); the rest are opaque.
@@ -90,7 +90,10 @@ void main() {
 #ifdef PROP
     baseColor.rgb *= v_prop.x * 2.0 * v_prop.y;
 #endif
-#if defined(GRASS_BLADES)
+#if defined(GRASS_BLADES) && defined(PROP)
+    // Its texture has the blades' colours; it comes out of the ground in the ground's.
+    baseColor.rgb = mix(v_ground * v_prop.y, baseColor.rgb, smoothstep(0.0, 0.65, v_prop.z));
+#elif defined(GRASS_BLADES)
     {
       // v_uv.x is the blade's number and the place across it: no two alike, some of them dry, a vein in the middle.
       float up = v_uv.y, own = rand(vec2(floor(v_uv.x) + 0.5, v_tint * 97.0)), across = abs(fract(v_uv.x) * 2.0 - 1.0);

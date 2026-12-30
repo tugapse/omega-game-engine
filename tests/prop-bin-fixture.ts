@@ -14,7 +14,7 @@ export function boxMesh(size = 1, height = 1): { vertices: Float32Array; indices
 
 /** What a test prop holds; anything left out gets a plain default. */
 export interface FixtureInput {
-  header?: Partial<Pick<PropBinHeader, 'category' | 'footprint' | 'collision' | 'wind' | 'shadows' | 'doubleSided' | 'alphaCutoff' | 'lod'>>;
+  header?: Partial<Pick<PropBinHeader, 'category' | 'footprint' | 'collision' | 'wind' | 'shadows' | 'doubleSided' | 'alphaCutoff' | 'metres' | 'tint' | 'lod'>>;
   meshes?: { variant: number; lod: number; mesh: { vertices: Float32Array; indices: Uint32Array } }[];
   png?: Uint8Array;
   normal?: Uint8Array;

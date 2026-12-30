@@ -20,6 +20,7 @@
 
 - Grass that covers its ground: `GrassKind.blade` is a blade's width in metres. Such kinds have three levels of detail (many tufts in front of the camera, fewer and wider blades further away), stand on the slope, take the ground's colour at their foot, differ in height and tone over some metres, glow against the sun and shrink away at the edge of the grass.
 - `GrassKind.layers`: the terrain layers a kind of grass grows on, in place of the grass's own, for a low lawn on one and a meadow on another. `GrassKind.dry`: how many of its blades are dry. New kind Lawn.
+- Grass props that say how tall they are (`PropBinHeader.metres`) are drawn as the terrain's own blades: at that height, with their levels of detail over the grass's radius, on the slope and in the colour of their ground. `PropBinHeader.tint` is their average colour, which the short grass around them takes. Props baked before are drawn as they were.
 - `TerrainGrassBehaviour.carpet` and `carpetRadius`: short grass that fills the ground between the tufts near the camera.
 - `TerrainVegetationBehaviour.grown`: the species of the trees that grew, with their heights, crowns and trunks, also when they are props; `whenLoaded()` waits for those props.
 - `TerrainMaterial.groundColor(layer)`: the average colour of a layer's ground.

@@ -179,35 +179,61 @@ describe('behaviours', () => {
     });
   });
 
-  it('grass tiles from a library draw props with their wind, near the centre', async () => {
-    const bytes = propBinBytes({ header: { category: 'grass', wind: 'grass', doubleSided: true, lod: [20] } });
-    Resources.setLoader({ loadText: async () => '', loadImage: async () => { throw new Error('none'); }, loadBinary: async () => bytes.slice().buffer });
-    const scene = new Scene();
-    const gl = new Proxy({}, { get: () => () => null }) as unknown as WebGL2RenderingContext;
-    const t = new TerrainBehaviour(gl);
-    t.createShader = () => new Proxy({}, { get: () => () => true }) as any;
-    t.grid.add(0, 0);
-    const e = new SceneEntity('Terrain');
-    e.addBehaviour(t);
-    const g = new TerrainGrassBehaviour(gl);
-    g.entries = [PropEntries.create('asset://tuft', { layers: [0] })];
-    g.center = new Float32Array([8, 0, 8]) as any;
-    g.perFrame = 100;
-    e.addBehaviour(g);
-    scene.addEntity(e);
-    g.refresh();
-    await (g as any).library.ready(['asset://tuft']);
-    g.refresh();
-    const parts = [...(g as any).tufts.tiles.values()].flatMap((tile: any) => tile.parts);
-    expect(parts.length).toBeGreaterThan(0);
-    for (const p of parts) {
-      expect(p.draw).toBeDefined();
-      expect(p.draw.renderer.wind).toEqual(g.wind);
-      expect(p.draw.renderer.enableCullFace).toBe(false);
+  describe('grass from a library', () => {
+    async function grown(header: object) {
+      const bytes = propBinBytes({ header: { category: 'grass', wind: 'grass', doubleSided: true, lod: [20], ...header } });
+      Resources.setLoader({ loadText: async () => '', loadImage: async () => { throw new Error('none'); }, loadBinary: async () => bytes.slice().buffer });
+      const scene = new Scene();
+      const gl = new Proxy({}, { get: () => () => null }) as unknown as WebGL2RenderingContext;
+      const t = new TerrainBehaviour(gl);
+      t.createShader = () => new Proxy({}, { get: () => () => true }) as any;
+      t.grid.add(0, 0);
+      const e = new SceneEntity('Terrain');
+      e.addBehaviour(t);
+      const g = new TerrainGrassBehaviour(gl);
+      g.entries = [PropEntries.create('asset://tuft', { layers: [0], size: [1, 1] })];
+      g.center = new Float32Array([8, 0, 8]) as any;
+      g.perFrame = 100;
+      e.addBehaviour(g);
+      scene.addEntity(e);
+      g.refresh();
+      await (g as any).library.ready(['asset://tuft']);
+      g.refresh();
+      Resources.setLoader(null);
+      const parts = [...(g as any).tufts.tiles.values()].flatMap((tile: any) => tile.parts);
+      expect(parts.length).toBeGreaterThan(0);
+      expect(g.drawn).toBeGreaterThan(0);
+      return { g, parts };
     }
-    expect(g.drawn).toBeGreaterThan(0);
-    Resources.setLoader(null);
-  }, 20_000);
+
+    it('draws props with their wind, near the centre', async () => {
+      const { g, parts } = await grown({});
+      for (const p of parts) {
+        expect(p.draw).toBeDefined();
+        expect(p.draw.renderer.wind).toEqual(g.wind);
+        expect(p.draw.renderer.enableCullFace).toBe(false);
+      }
+    }, 20_000);
+
+    it('draws those that tell their height as blades, as tall as they say', async () => {
+      const { g, parts } = await grown({ metres: 0.3, tint: [0.5, 0.4, 0.1] });
+      for (const p of parts) {
+        expect(p.levels.map((l: any) => [l.from, l.to])).toEqual([[0, 20], [20, Infinity]]);
+        for (const r of p.renderers) {
+          if (!r) continue;
+          expect(r.prop).toBe(true);
+          expect(r.blades.edge).toEqual([42, 60]);
+          expect(r.wind).toEqual(g.wind);
+          expect(r.enableCullFace).toBe(false);
+        }
+      }
+      // A box 1 high: its scale is its height, more or less in patches.
+      const { data, count } = parts[0], tall = Array.from({ length: count }, (_, i) => data[i * INSTANCE_FLOATS + 5]);
+      expect(Math.max(...tall)).toBeLessThan(0.3 * 1.5);
+      expect(Math.max(...tall)).toBeGreaterThan(0.2);
+      expect((g as any).dressCarpet().material.color.r).toBeCloseTo(0.5);
+    }, 20_000);
+  });
 });
 
 describe('outcrops from a library', () => {

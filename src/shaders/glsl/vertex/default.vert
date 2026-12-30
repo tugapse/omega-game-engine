@@ -100,7 +100,8 @@ vec3 instanceTurn(vec3 v) {
 // Baked props (PackedMeshData): tint (0.5 = as is), wind level (0 still, 1
 // the most), wind phase and baked AO per vertex.
 in vec4 a_extra;
-out vec2 v_prop;
+// Tint, AO and, on grass, how far up the blade it is (its wind level is the square).
+out vec3 v_prop;
 #endif
 
 #ifdef IMPOSTOR
@@ -224,7 +225,7 @@ void main() {
   v_instanceColor = a_instanceD;
 #endif
 #ifdef PROP
-  v_prop = vec2(a_extra.x, a_extra.w);
+  v_prop = vec3(a_extra.x, a_extra.w, sqrt(max(a_extra.y, 0.0)));
 #endif
 
   // Standard vertex transformations
