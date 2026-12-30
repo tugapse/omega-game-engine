@@ -384,7 +384,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
       }
       const set = this.library.get(e.asset), f = set?.header.footprint;
       return {
-        ...rules, scale: PropEntries.scaled(e, PropEntries.unit(set, PROP_METRES.tree, 'height')).size, name: e.asset, prop: e.asset, layers: e.layers.length ? e.layers : TREE_LAYERS, variants: ENTRY_VARIANTS,
+        ...rules, scale: PropEntries.scaled(e, PropEntries.unit(set, set?.header.metres ?? PROP_METRES.tree, 'height')).size, name: e.asset, prop: e.asset, layers: e.layers.length ? e.layers : TREE_LAYERS, variants: ENTRY_VARIANTS,
         height: f?.height ?? 1, radius: f?.radius ?? 1, trunk: f?.trunk ?? 0, parts: [],
       };
     });
