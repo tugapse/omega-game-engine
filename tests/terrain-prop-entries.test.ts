@@ -197,12 +197,12 @@ describe('behaviours', () => {
     g.refresh();
     await (g as any).library.ready(['asset://tuft']);
     g.refresh();
-    const parts = [...(g as any).tiles.values()].flatMap((tile: any) => tile.parts);
+    const parts = [...(g as any).tufts.tiles.values()].flatMap((tile: any) => tile.parts);
     expect(parts.length).toBeGreaterThan(0);
     for (const p of parts) {
       expect(p.draw).toBeDefined();
-      expect(p.renderer.wind).toEqual(g.wind);
-      expect(p.renderer.enableCullFace).toBe(false);
+      expect(p.draw.renderer.wind).toEqual(g.wind);
+      expect(p.draw.renderer.enableCullFace).toBe(false);
     }
     expect(g.drawn).toBeGreaterThan(0);
     Resources.setLoader(null);

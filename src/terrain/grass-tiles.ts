@@ -33,12 +33,15 @@ export const DEFAULT_TUFT: Required<GrassTuftOptions> = {
 
 /** Ready-made kinds of grass presets. */
 export const GRASS_PRESETS: GrassKind[] = [
-  { name: 'Meadow', tuft: { ...DEFAULT_TUFT }, height: 0.45, width: 0.3, color: [0.36, 0.56, 0.2], tipShade: 0.55, tipColor: [0.75, 0.85, 0.4], tipAmount: 0.15, weight: 1 },
-  { name: 'Dry', tuft: { ...DEFAULT_TUFT, blades: 7, lean: 0.5, droop: 0.35, bladeWidth: 0.09 }, height: 0.6, width: 0.32, color: [0.55, 0.52, 0.25], tipShade: 0.45, tipColor: [0.92, 0.82, 0.5], tipAmount: 0.6, weight: 1 },
-  { name: 'Moss', tuft: { ...DEFAULT_TUFT, blades: 9, spread: 1, lean: 0.9, bladeWidth: 0.22, heightVariation: 0.6, segments: 2 }, height: 0.12, width: 0.35, color: [0.2, 0.38, 0.14], tipShade: 0.4, tipColor: [0.45, 0.6, 0.2], tipAmount: 0.3, weight: 1 },
-  { name: 'Rushes', tuft: { ...DEFAULT_TUFT, blades: 4, spread: 0.3, lean: 0.15, bladeWidth: 0.07, heightVariation: 0.2, segments: 4 }, height: 1.1, width: 0.25, color: [0.27, 0.45, 0.2], tipShade: 0.5, tipColor: [0.6, 0.5, 0.3], tipAmount: 0.4, weight: 1 },
-  { name: 'Autumn', tuft: { ...DEFAULT_TUFT, blades: 6, droop: 0.5, lean: 0.8 }, height: 0.4, width: 0.32, color: [0.62, 0.4, 0.16], tipShade: 0.5, tipColor: [0.85, 0.3, 0.12], tipAmount: 0.5, weight: 1 },
+  { name: 'Meadow', tuft: { ...DEFAULT_TUFT, blades: 11, segments: 4, spread: 0.85, lean: 0.75, droop: 0.35, heightVariation: 0.55 }, height: 0.42, width: 0.34, blade: 0.02, color: [0.3, 0.46, 0.14], tipShade: 0.35, tipColor: [0.52, 0.64, 0.26], tipAmount: 0.5, weight: 1 },
+  { name: 'Dry', tuft: { ...DEFAULT_TUFT, blades: 13, segments: 4, spread: 0.7, lean: 0.6, droop: 0.5, heightVariation: 0.5 }, height: 0.6, width: 0.36, blade: 0.014, color: [0.5, 0.46, 0.22], tipShade: 0.35, tipColor: [0.82, 0.73, 0.46], tipAmount: 0.65, weight: 1 },
+  { name: 'Moss', tuft: { ...DEFAULT_TUFT, blades: 14, segments: 2, spread: 1, lean: 0.8, heightVariation: 0.6 }, height: 0.12, width: 0.32, blade: 0.022, color: [0.2, 0.34, 0.11], tipShade: 0.35, tipColor: [0.42, 0.52, 0.18], tipAmount: 0.4, weight: 1 },
+  { name: 'Rushes', tuft: { ...DEFAULT_TUFT, blades: 10, segments: 4, spread: 0.4, lean: 0.35, droop: 0.15, heightVariation: 0.4 }, height: 1.05, width: 0.3, blade: 0.016, color: [0.26, 0.38, 0.17], tipShade: 0.4, tipColor: [0.56, 0.48, 0.27], tipAmount: 0.45, weight: 1 },
+  { name: 'Autumn', tuft: { ...DEFAULT_TUFT, blades: 12, segments: 4, spread: 0.8, lean: 0.8, droop: 0.5, heightVariation: 0.5 }, height: 0.42, width: 0.34, blade: 0.018, color: [0.5, 0.34, 0.14], tipShade: 0.35, tipColor: [0.76, 0.34, 0.14], tipAmount: 0.5, weight: 1 },
 ];
+
+/** Tufts a square metre of new grass. */
+export const GRASS_DENSITY = 8;
 
 /** Options for grass generation. */
 export interface GrassOptions {

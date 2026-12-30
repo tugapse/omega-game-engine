@@ -147,7 +147,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
       shadowMapSize: ShadowMapSize.Small, shadowFilter: ShadowFilter.Soft, maxSpotShadows: 1, maxPointShadows: 0,
       terrainDetailDistance: 60, reflections: ReflectionQuality.Sky, clouds: CloudQuality.Flat, postEffects: PostQuality.Light,
     },
-    terrain: { lodBias: 0.6, triplanar: false, grassRadius: 35, grassDensity: 1.5, treeShadows: false },
+    terrain: { lodBias: 0.6, triplanar: false, grassRadius: 35, grassDensity: 4, treeShadows: false },
   },
   [RenderQuality.Medium]: {
     pipeline: {
@@ -155,7 +155,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
       shadowMapSize: ShadowMapSize.Medium, shadowFilter: ShadowFilter.Soft, maxSpotShadows: 2, maxPointShadows: 1,
       terrainDetailDistance: 100, reflections: ReflectionQuality.Probes, clouds: CloudQuality.Flat, postEffects: PostQuality.Light,
     },
-    terrain: { lodBias: 0.8, triplanar: true, grassRadius: 45, grassDensity: 2, treeShadows: true },
+    terrain: { lodBias: 0.8, triplanar: true, grassRadius: 45, grassDensity: 6, treeShadows: true },
   },
   [RenderQuality.High]: {
     pipeline: {
@@ -163,7 +163,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
       shadowMapSize: ShadowMapSize.Large, shadowFilter: ShadowFilter.Softer, maxSpotShadows: 4, maxPointShadows: 2,
       terrainDetailDistance: 150, reflections: ReflectionQuality.Screen, clouds: CloudQuality.Volume, postEffects: PostQuality.Full,
     },
-    terrain: { lodBias: 1, triplanar: true, grassRadius: 60, grassDensity: 2.5, treeShadows: true },
+    terrain: { lodBias: 1, triplanar: true, grassRadius: 60, grassDensity: 8, treeShadows: true },
   },
   [RenderQuality.Ultra]: {
     pipeline: {
@@ -171,7 +171,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
       shadowMapSize: ShadowMapSize.Large, shadowFilter: ShadowFilter.Softer, maxSpotShadows: 10, maxPointShadows: 2,
       terrainDetailDistance: 400, reflections: ReflectionQuality.Fine, clouds: CloudQuality.Fine, postEffects: PostQuality.Full,
     },
-    terrain: { lodBias: 1.5, triplanar: true, grassRadius: 90, grassDensity: 3.5, treeShadows: true },
+    terrain: { lodBias: 1.5, triplanar: true, grassRadius: 90, grassDensity: 10, treeShadows: true },
   },
 };
 

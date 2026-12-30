@@ -1,6 +1,7 @@
 // The terrain's material: its layers (textures and rules) and how they blend.
 // One material is shared by every chunk; its textures live in two texture
 // arrays (colours and normals), made once per WebGL context.
+import { GroundTint, LinearRgb } from './grass/ground-tint';
 import { MEASURE_GRID_METRES } from './measure-grid';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import type { LoadedImage } from '../core/resources/resource-loader';
@@ -23,6 +24,9 @@ export interface TerrainTextures {
   albedo: TextureArray;
   normal: TextureArray;
 }
+
+/** The average colours of the images that loaded. */
+const imageTints = new Map<string, LinearRgb>();
 
 /** Texels along the guide's grid: its numbers are read from afar. */
 const GUIDE_SIZE = 1024;
@@ -148,7 +152,7 @@ export class TerrainMaterial extends LitMaterial {
       const g = TerrainMaterial.groundTexture(layer.ground, size);
       albedo.setLayer(i, g.albedo);
       normal.setLayer(i, g.normal);
-      if (layer.albedoUri) void TerrainMaterial.loadInto(gl, albedo, i, layer.albedoUri);
+      if (layer.albedoUri) void TerrainMaterial.loadInto(gl, albedo, i, layer.albedoUri, true);
       if (layer.normalUri) void TerrainMaterial.loadInto(gl, normal, i, layer.normalUri);
     });
     albedo.generateMipmaps();
@@ -214,6 +218,17 @@ export class TerrainMaterial extends LitMaterial {
     this.changed(true);
   }
 
+  /** Changes whenever `groundColor` may. */
+  get groundStamp(): string { return `${this.version}:${imageTints.size}`; }
+
+  /** The average colour of a layer's ground, in linear light (with an image, of that image once it has loaded). */
+  groundColor(index: number): LinearRgb {
+    const layer = this.layers[index];
+    const image = layer.albedoUri ? imageTints.get(layer.albedoUri) : undefined;
+    const mean = image ?? GroundTint.ofGround(TerrainMaterial.groundTexture(layer.ground, this.textureSize));
+    return [mean[0] * layer.tint[0], mean[1] * layer.tint[1], mean[2] * layer.tint[2]];
+  }
+
   /**
    * Generates or retrieves a cached ground texture for a specific terrain layer kind and size.
    * @param {TerrainLayer['ground']} kind The kind of ground texture to generate.
@@ -234,9 +249,10 @@ export class TerrainMaterial extends LitMaterial {
    * @param {TextureArray} array The target texture array.
    * @param {number} layer The index of the layer to populate.
    * @param {string} uri The URI of the image to load.
+   * @param {boolean} tint Whether to keep its average colour (`groundColor`).
    * @returns {Promise<void>} A promise that resolves when the image is loaded and set.
    */
-  private static async loadInto(gl: WebGL2RenderingContext, array: TextureArray, layer: number, uri: string): Promise<void> {
+  private static async loadInto(gl: WebGL2RenderingContext, array: TextureArray, layer: number, uri: string, tint = false): Promise<void> {
     if (typeof document === 'undefined') return;
     let img: LoadedImage;
     try { img = await Resources.for(gl).loadImage(uri); } catch (error) { console.warn(`Terrain: could not load ${uri}`, error); return; }
@@ -247,7 +263,9 @@ export class TerrainMaterial extends LitMaterial {
       canvas.width = canvas.height = array.size;
       const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
       ctx.drawImage(img, 0, 0, array.size, array.size);
-      array.setLayer(layer, ctx.getImageData(0, 0, array.size, array.size).data);
+      const pixels = ctx.getImageData(0, 0, array.size, array.size).data;
+      if (tint) imageTints.set(uri, GroundTint.of(pixels));
+      array.setLayer(layer, pixels);
       array.generateMipmaps();
     } finally {
       if ('close' in img) img.close();

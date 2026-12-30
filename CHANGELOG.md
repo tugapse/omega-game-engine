@@ -13,8 +13,14 @@
 - Fog, cloud shadows, received shadows and reflection probes reach any shader that has their uniforms, not only those made from `LitShader` (`SceneUniforms`).
 - The wind, the darker foot, the fade and the other parts of an `InstancedMeshRendererBehaviour` may change after it started.
 
+- New grass (`TerrainGrassBehaviour`) starts with the Meadow kind and 8 tufts a square metre, and the grass presets have thin blades. Grass saved in scenes keeps its kinds, density and shape. `EngineQuality`'s grass densities went up to match.
+- The generated grass ground is drawn as blades lying over each other.
+
 ### Added
 
+- Grass that covers its ground: `GrassKind.blade` is a blade's width in metres. Such kinds have three levels of detail (many tufts in front of the camera, fewer and wider blades further away), stand on the slope, take the ground's colour at their foot, differ in height and tone over some metres, glow against the sun and shrink away at the edge of the grass.
+- `TerrainGrassBehaviour.carpet` and `carpetRadius`: short grass that fills the ground between the tufts near the camera.
+- `TerrainMaterial.groundColor(layer)`: the average colour of a layer's ground.
 - Behaviours draw gizmos in the editor's Scene view: `onDrawGizmos(gizmos)` always, `onDrawGizmosSelected(gizmos)` while the entity or one it is inside of is selected. `GizmoHelper` has a colour, a matrix, lines, rays, arrows, circles, boxes, spheres, capsules, meshes, frustums and labels; `GizmoRenderer` draws them over a scene, faint where something hides them. A game never calls them.
 - Renderers: `sortOrder` (when it is drawn among the transparent ones), `writeColor` (off, only its depth is drawn: a depth prepass, or an unseen thing that hides others) and `depthOffsetFactor` / `depthOffsetUnits` (`polygonOffset`). They are saved and shown in the inspector, so effects made of several layers need no renderer of their own.
 - `TerrainMaterial.guide` shows a grid with a line each metre and the metres written (`MeasureGrid`) in place of a terrain's layers, for editors. It is not saved.
