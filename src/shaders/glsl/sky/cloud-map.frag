@@ -15,7 +15,8 @@ vec2 corner(ivec2 cell, int period, uint salt) {
     h = (h ^ (h >> 15)) * 0x2c1b3c6du;
     h = (h ^ (h >> 12)) * 0x297a2d39u;
     h ^= h >> 15;
-    return vec2(h & 0xffffu, h >> 16) / 65535.0;
+    // Not two halves of 16 bits: NVIDIA's driver reads those wrong, and another way each time.
+    return vec2((h >> 1) & 0x7fffu, h >> 17) / 32767.0;
 }
 
 // Smooth noise, about -0.7 to 0.7.
