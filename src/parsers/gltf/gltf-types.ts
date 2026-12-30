@@ -93,6 +93,7 @@ export interface GltfMaterial {
   occlusionTexture?: GltfOcclusionTextureInfo;
   emissiveTexture?: GltfTextureInfo;
   emissiveFactor?: [number, number, number];
+  extensions?: { KHR_materials_emissive_strength?: { emissiveStrength?: number } };
   alphaMode?: 'OPAQUE' | 'MASK' | 'BLEND';
   alphaCutoff?: number;
   doubleSided?: boolean;

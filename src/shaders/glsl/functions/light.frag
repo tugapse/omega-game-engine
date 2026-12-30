@@ -14,6 +14,8 @@ uniform sampler2D u_roughnessMap;
 uniform int u_metallicRoughnessPacked;
 uniform sampler2D u_aoMap;
 uniform sampler2D u_emissiveMap;
+uniform vec3 u_emissiveColor;      // linear, times its strength
+uniform float u_emissiveStrength;   // of the map
 
 // Face of a point light's cube for a direction from the light: +X -X +Y -Y +Z -Z
 // (same rule as ShadowMatrices.cubeFaceFor in shadow-matrices.ts).
@@ -248,8 +250,14 @@ float rangeWindow(float distance, float range) {
     return w * w;
 }
 
+// Most lamps are far from most pixels: those cost no more than this.
+bool outOfRange(vec3 lightVec, float range) {
+    return range > 0.0 && dot(lightVec, lightVec) >= range * range;
+}
+
 vec3 applyPointLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal, float shininess, float specStrength) {
     vec3 lightVec = u_pointPosition[index].xyz - v_position;
+    if (outOfRange(lightVec, u_pointPosition[index].w)) return vec3(0.0);
     vec3 lightDir = normalize(lightVec);
 
     vec2 intensities = calculateBlinnPhong(lightDir, viewDir, normal, shininess, specStrength);
@@ -270,6 +278,7 @@ vec3 applyPointLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal, float
 
 vec3 applySpotLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal, float shininess, float specStrength) {
     vec3 lightVec = u_spotPosition[index].xyz - v_position;
+    if (outOfRange(lightVec, u_spotPosition[index].w)) return vec3(0.0);
     vec3 lightDir = normalize(lightVec);
 
     vec2 intensities = calculateBlinnPhong(lightDir, viewDir, normal, shininess, specStrength);
@@ -347,7 +356,7 @@ Surface defaultSurface(vec3 baseColor, vec2 uv) {
     s.roughness = (u_metallicRoughnessPacked == 1 ? rmSample.g : rmSample.r) * u_roughness;
     s.specular = texture(u_specularMap, uv).r * u_specularStrength;
     s.ao = texture(u_aoMap, uv).r;
-    s.emissive = texture(u_emissiveMap, uv).rgb;
+    s.emissive = texture(u_emissiveMap, uv).rgb * u_emissiveStrength + u_emissiveColor;
     float metallicMask = u_metallicRoughnessPacked == 1 ? rmSample.b : 1.0;
 #ifdef REFLECTIONS
     s.reflection = u_reflection;

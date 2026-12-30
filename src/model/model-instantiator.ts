@@ -298,9 +298,18 @@ export class ModelInstantiator {
     if (ao) material.aoTex = ao;
     const emissive = await image(source?.emissive);
     if (emissive) material.emissiveTex = emissive;
+    ModelInstantiator.ownLight(material, source?.emissiveFactor, !!emissive);
     material.roughness = source?.roughness ?? 0.6;
     material.metallic = source?.metallic ?? 0;
     return material;
   }
-}
 
+  /** A file's own light is linear and can be over 1: here it is a colour and how strong it is. */
+  private static ownLight(material: LitMaterial, factor: [number, number, number] | undefined, mapped: boolean): void {
+    const most = Math.max(...(factor ?? [0]));
+    if (!factor || most <= 0) return;
+    material.emissiveStrength = most;
+    // With a map its colours are the map's.
+    if (!mapped) material.emissiveColor = new Color(...(factor.map((c) => (c / most) ** (1 / 2.2)) as [number, number, number]), 1);
+  }
+}

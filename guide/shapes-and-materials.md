@@ -66,6 +66,7 @@ wall.getBehaviour(MeshRendererBehaviour)!.shader = new LitShader(gl, brick);
 | `color` | Tints the texture. Below 1, the alpha lets things show through |
 | `roughness` | 0 is polished, 1 is chalk |
 | `specularStrength` | How strong the shine of the lights is |
+| `emissiveColor`, `emissiveStrength` | The light it gives of itself, seen in the dark. Over 1 it glows, with bloom. It lights nothing else: put a light beside it |
 | `reflection` and `metallic` | It mirrors [the sky or the room](sky-water-and-reflections.md); metals tint what they mirror |
 | `alphaCutoff` | Throws away the clear parts of the texture: leaves, fences, hair |
 | `normalTex`, `roughnessTex`, `aoTex`, `specularTex`, `emissiveTex` | Detail that is not in the shape |

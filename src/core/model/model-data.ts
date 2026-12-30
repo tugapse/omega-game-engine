@@ -71,6 +71,8 @@ export interface ModelMaterial {
   ao?: number;
   /** Image index in `ModelData.images` for the emissive map. Optional. */
   emissive?: number;
+  /** The light the surface gives of itself (linear r, g, b, can go over 1); with `emissive`, what the map is times. Optional. */
+  emissiveFactor?: [number, number, number];
   /** Surface roughness factor (0..1). Defaults to 0.6 when omitted. */
   roughness?: number;
   /** Surface metallic factor (0..1). Defaults to 0 when omitted. */

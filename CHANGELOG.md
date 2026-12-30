@@ -29,6 +29,8 @@
 
 ### Added
 
+- Own light of lit materials: `emissiveColor` and `emissiveStrength`, for flames and lit windows. glTF files bring theirs (`emissiveFactor`, `KHR_materials_emissive_strength`).
+- Point and spot lights cost next to nothing where they do not reach.
 - Rocks and stones from props that tell their size (`PropBinHeader.metres`) are that big on a terrain, whatever the size of the outcrop: a boulder as tall as a person or a cliff. They sit on the lowest ground under them and do not stand inside each other. Props baked without it are sized as before.
 - Collision `hull` in a baked prop's header: the convex hull of its simplest mesh (`PropHull`). The rocks of outcrops collide near the camera (`TerrainOutcropsBehaviour.colliderReach`, 40 m).
 - Rocks are meshes at any distance, never crossed planes with pictures of them as trees are: on a wall those were seen from the side. `TerrainOutcropsBehaviour.impostors` is gone.

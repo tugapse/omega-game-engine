@@ -39,6 +39,8 @@ describe('LitMaterial saved', () => {
     m.emissiveTex = texture('asset://glow.png');
     m.specularStrength = 0.08;
     m.roughness = 0.8;
+    Object.assign(m.emissiveColor, { r: 1, g: 0.5, b: 0.25 });
+    m.emissiveStrength = 6;
     const back = new LitMaterial();
     await back.fromJson(JSON.parse(JSON.stringify(m.toJsonObject())));
     expect(back.normalTex?.textureUri).toBe('asset://n.png');
@@ -48,6 +50,7 @@ describe('LitMaterial saved', () => {
     expect(back.emissiveTex?.textureUri).toBe('asset://glow.png');
     expect(back.specularStrength).toBe(0.08);
     expect(back.roughness).toBe(0.8);
+    expect([back.emissiveColor.r, back.emissiveColor.g, back.emissiveColor.b, back.emissiveStrength]).toEqual([1, 0.5, 0.25, 6]);
   });
 
   it('does not save the built-in textures put in empty slots', () => {
