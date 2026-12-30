@@ -116,6 +116,17 @@ uniform vec3 u_round;
 out vec3 v_round;
 #endif
 
+#ifdef GRASS_BLADES
+// Blades of grass: drawn between two distances (x, y) and shrinking between two
+// others (z, w). a_instanceB.w is the slope of their ground (grass-slope.ts).
+uniform vec4 u_bladeRange;
+// The ground's colour, and how much it changes over large patches (as terrain.frag does).
+uniform vec4 u_bladeGround;
+uniform vec3 u_cameraPosition;
+flat out vec3 v_ground;
+@INCLUDE_UTIL_FUNC
+#endif
+
 #ifdef FADE
 // One look dissolves into another over a distance: where it starts, where it
 // ends, and 1 for the look that takes over (0 for the one that leaves).
@@ -141,6 +152,16 @@ out vec3 v_bitangent;
 out float v_fogOffset;
 
 void main() {
+#ifdef GRASS_BLADES
+  // First of all: most of what another level of detail draws stops here.
+  vec3 foot = (u_worldMatrix * vec4(a_instanceA.xyz, 1.0)).xyz;
+  float chance = rand(a_instanceA.xz * 7.3), away = distance(foot, u_cameraPosition), change = away * (0.88 + 0.24 * chance);
+  float grown = 1.0 - smoothstep(u_bladeRange.z, u_bladeRange.w, away * (0.9 + 0.1 * chance));
+  if (change < u_bladeRange.x || change >= u_bladeRange.y || grown <= 0.0) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+#endif
   vec4 localPosition = vec4(a_position, 1.0);
   vec3 localNormal = a_normal;
   vec3 localTangent = a_tangent;
@@ -184,6 +205,14 @@ void main() {
   localTangent = vec3(st.x * ic - st.z * isn, st.y, st.x * isn + st.z * ic);
   vec3 sb = localBitangent;
   localBitangent = vec3(sb.x * ic - sb.z * isn, sb.y, sb.x * isn + sb.z * ic);
+  float instancePhase = a_instanceB.w;
+#ifdef GRASS_BLADES
+  vec2 slope = vec2(floor(a_instanceB.w / 4096.0), mod(a_instanceB.w, 4096.0)) / 1024.0 - 2.0;
+  localPosition.y = a_instanceA.y + (localPosition.y - a_instanceA.y) * grown + dot(localPosition.xz - a_instanceA.xz, slope);
+  localNormal = normalize(localNormal - vec3(slope.x, 0.0, slope.y) * localNormal.y);
+  instancePhase = chance * 6.2831853;
+  v_ground = u_bladeGround.rgb * (1.0 + (noise3D(foot * 0.012) - 0.5) * u_bladeGround.w);
+#endif
   v_tint = a_instanceB.z;
 #endif
 #ifdef INSTANCED_FULL
@@ -209,12 +238,16 @@ void main() {
     float bend = a_uv.y * a_uv.y;
 #endif
 #ifdef INSTANCED
-    float phase = a_instanceB.w;
+    float phase = instancePhase;
 #else
     float phase = 0.0;
 #endif
 #ifdef PROP
     phase += a_extra.z;
+#endif
+#ifdef GRASS_BLADES
+    // Short blades hardly bend.
+    bend *= min(a_instanceB.y * 2.0, 1.2) * grown;
 #endif
     // A gust running along the wind, and a quicker flutter.
     float along = dot(worldPosition.xz, u_wind.xy) * 0.08;

@@ -4,6 +4,7 @@
 // blend) and a normal map (alpha = roughness). Pure TypeScript, tested in Node.
 import { Noise2D } from './terrain-noise';
 import { MeasureGrid } from './measure-grid';
+import { GrassGround } from './grass/grass-ground';
 import { Smooth } from '../core/smooth';
 
 /** The kinds of ground a texture can be generated for. */
@@ -46,8 +47,9 @@ export class GroundTextures {
     const noise = new Noise2D(seed * 101 + GROUND_KINDS.indexOf(kind) * 7);
     // Noise with `cells` lattice cells across the texture: tiles exactly.
     const f = (u: number, v: number, cells: number) => noise.get(u * cells, v * cells, cells);
-    const heights = new Float32Array(size * size);
-    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) heights[y * size + x] = recipe.height(f, x / size, y / size);
+    const drawn = kind === 'grass' ? GrassGround.draw(size, seed) : null;
+    const heights = drawn?.heights ?? new Float32Array(size * size);
+    if (!drawn) for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) heights[y * size + x] = recipe.height(f, x / size, y / size);
     const albedo = new Uint8Array(size * size * 4);
     const normal = new Uint8Array(size * size * 4);
     const at = (x: number, y: number) => heights[((y + size) % size) * size + ((x + size) % size)];
@@ -56,7 +58,7 @@ export class GroundTextures {
       for (let x = 0; x < size; x++) {
         const i = y * size + x;
         const h = heights[i];
-        const c = recipe.color(h, f, x / size, y / size);
+        const c = drawn ? drawn.colors.subarray(i * 3, i * 3 + 3) : recipe.color(h, f, x / size, y / size);
         albedo[i * 4] = Math.round(Smooth.clamp01(c[0]) * 255);
         albedo[i * 4 + 1] = Math.round(Smooth.clamp01(c[1]) * 255);
         albedo[i * 4 + 2] = Math.round(Smooth.clamp01(c[2]) * 255);
@@ -118,15 +120,8 @@ interface Recipe {
  * @description A map containing the procedural generation recipes for each ground kind.
  */
 const RECIPES: Record<Exclude<GroundKind, 'grid'>, Recipe> = {
-  grass: {
-    height: (f, u, v) => Smooth.clamp01(0.5 + f(u, v, 64) * 0.5 + f(u, v, 16) * 0.25),
-    color: (h, f, u, v) => {
-      const patch = Smooth.clamp01(0.5 + f(u, v, 4) * 0.9);
-      const base = GroundTextures.mix([0.17, 0.27, 0.08], [0.3, 0.38, 0.13], patch);
-      return GroundTextures.mix(GroundTextures.mix(base, [0.1, 0.17, 0.05], 0.55), GroundTextures.mix(base, [0.45, 0.5, 0.22], 0.3), h);
-    },
-    roughness: 0.92, bump: 1.4,
-  },
+  // Drawn blade by blade (grass-ground.ts): only how rough and how bumpy it is.
+  grass: { height: () => 0, color: () => [0, 0, 0], roughness: 0.92, bump: 1 },
   dirt: {
     height: (f, u, v) => {
       const pebble = Math.max(0, f(u, v, 64) - 0.35) * 2;

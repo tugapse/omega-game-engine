@@ -42,6 +42,9 @@ uniform float u_tipShade;
 // A colour the tips turn towards (rgb, how much in a).
 uniform vec4 u_tipColor;
 #endif
+#ifdef GRASS_BLADES
+flat in vec3 v_ground;
+#endif
 
 @INCLUDE_UTIL_FUNC
 @INCLUDE_REFLECTION_FUNC
@@ -86,7 +89,19 @@ void main() {
 #ifdef PROP
     baseColor.rgb *= v_prop.x * 2.0 * v_prop.y;
 #endif
-#ifdef GRASS
+#if defined(GRASS_BLADES)
+    {
+      // v_uv.x is the blade's number and the place across it: no two alike, some of them dry, a vein in the middle.
+      float up = v_uv.y, own = rand(vec2(floor(v_uv.x) + 0.5, v_tint * 97.0)), across = abs(fract(v_uv.x) * 2.0 - 1.0);
+      vec3 tip = pow(u_tipColor.rgb + 0.0001, vec3(2.2)) * (0.7 + 0.6 * v_tint);
+      vec3 blade = mix(baseColor.rgb, tip, up * up * u_tipColor.a);
+      blade *= mix(vec3(0.72, 0.8, 0.8), vec3(1.28, 1.16, 1.0), own);
+      blade = mix(blade, vec3(0.34, 0.27, 0.1), step(0.93, own) * 0.65);
+      blade *= 0.9 + 0.2 * across;
+      // It comes out of the ground in the ground's colour, in the shade of the others.
+      baseColor.rgb = mix(v_ground, blade, smoothstep(0.0, 0.65, up)) * mix(1.0 - u_tipShade, 1.0, smoothstep(0.0, 0.6, up));
+    }
+#elif defined(GRASS)
     baseColor.rgb *= mix(1.0 - u_tipShade, 1.0, v_uv.y);
     {
       vec3 tip = pow(u_tipColor.rgb + 0.0001, vec3(2.2));

@@ -61,6 +61,10 @@ float sampleShadowView(int view, vec3 position, float depthBias) {
         sum += texture(u_shadowAtlasMap, vec3(clamp(uv + vec2( 0.5,  0.5) * texel * 2.0, lo, hi), ref));
         return sum * 0.25;
     }
+#ifdef GRASS_BLADES
+    // A blade is thinner than the blur, and many are drawn over each other: one filtered read.
+    return texture(u_shadowAtlasMap, vec3(clamp(uv, lo, hi), ref));
+#endif
     float radius = texel * 2.5;
 
     float angle = rand(p.xy) * 6.283185;
@@ -211,6 +215,10 @@ vec3 applyDirectionalLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal,
     vec2 intensities = calculateBlinnPhong(lightDir, viewDir, normal, shininess, specStrength);
 #if defined(ALPHA_CUT) && (defined(PROP) || defined(IMPOSTOR))
     intensities.x = leafLight(dot(normal, lightDir));
+#endif
+#ifdef GRASS_BLADES
+    // Against the light the blades glow, more towards the tip.
+    intensities.x += pow(max(dot(viewDir, -lightDir), 0.0), 4.0) * 0.9 * v_uv.y;
 #endif
     
     if (intensities.x <= 0.0) return vec3(0.0);

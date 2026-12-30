@@ -6,7 +6,17 @@ import { defineInspector } from '../../core/inspector/inspector-spec';
 import { ShaderVariant } from '../../shaders/shader-variant';
 
 /** What instances may ask of a shader, in the order of `variant`. */
-const PARTS = ['INSTANCED', 'WIND', 'GRASS', 'PROP', 'PROP_NORMAL', 'ALPHA_CUT', 'IMPOSTOR', 'FADE', 'ROUND_LIGHT'] as const;
+const PARTS = ['INSTANCED', 'WIND', 'GRASS', 'PROP', 'PROP_NORMAL', 'ALPHA_CUT', 'IMPOSTOR', 'FADE', 'ROUND_LIGHT', 'GRASS_BLADES'] as const;
+
+/** Grass made of blades (`GrassBlades`), with `tipShade` and `tipColor`. */
+export interface BladesLook {
+  /** Instances nearer than the first or further than the second (m) are not drawn. */
+  range: [number, number];
+  /** Where they start to shrink and where they are gone (m). */
+  edge: [number, number];
+  /** The ground's colour at their foot (linear), and how much it changes over large patches. */
+  ground: [number, number, number, number];
+}
 
 /**
  * A mesh drawn many times in one call: each instance has a place, a turn
@@ -65,6 +75,8 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    * cover each other. Set before initialising.
    */
   fade: { start: number; end: number; into: boolean } | null = null;
+  /** The mesh is blades of grass, on the slope and in the colour of their ground. Set before initialising. */
+  blades: BladesLook | null = null;
   /** How many instances to draw (all when null). */
   drawCount: number | null = null;
 
@@ -161,7 +173,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
 
   /** The parts of its shader it uses now. */
   override get variant(): ShaderVariant {
-    const on = [true, !!this.wind, this.tipShade > 0, this.prop, this.prop && this.propNormalMap, this.alphaThreshold > 0, this.impostor, !!this.fade, !!this.roundLight];
+    const on = [true, !!this.wind, this.tipShade > 0, this.prop, this.prop && this.propNormalMap, this.alphaThreshold > 0, this.impostor, !!this.fade, !!this.roundLight, !!this.blades];
     let parts = 0;
     for (let i = 0; i < on.length; i++) if (on[i]) parts |= 1 << i;
     // Asked for on every draw: put together only when it changes.
@@ -183,6 +195,10 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     if (this.wind) shader.setVec4('u_wind', this.wind);
     if (this.roundLight) shader.setVec3('u_round', [this.roundLight.center, this.roundLight.radius, this.roundLight.height]);
     if (this.fade) shader.setVec3('u_fade', [this.fade.start, this.fade.end, this.fade.into ? 1 : 0]);
+    if (this.blades) {
+      shader.setVec4('u_bladeRange', [...this.blades.range, ...this.blades.edge]);
+      shader.setVec4('u_bladeGround', this.blades.ground);
+    }
     if (this.tipShade > 0) {
       shader.setFloat('u_tipShade', this.tipShade);
       shader.setVec4('u_tipColor', this.tipColor ?? [0, 0, 0, 0]);

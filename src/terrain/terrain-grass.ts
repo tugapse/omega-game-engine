@@ -4,23 +4,29 @@
 // the painting lay them), drawn by one instanced renderer each, and fewer of
 // them further out: a tile's tufts are in a random order, so drawing the first
 // ones thins it evenly. Tiles are made as the camera comes near and dropped as
-// it goes; a tile is made again when its chunk's heights or painting change.
+// it goes; a tile is made again when its chunk's heights or painting change
+// (grass/grass-field.ts). Near the camera short grass fills the ground between
+// the tufts: the carpet.
 import { vec3 } from 'gl-matrix';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
-import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced-mesh-renderer-behaviour';
 import { Color } from '../core/color';
-import { Mesh, MeshData } from '../core/mesh';
+import type { MeshData } from '../core/mesh';
+import type { BladesLook } from '../behaviours/renderer/instanced-mesh-renderer-behaviour';
 import { INSTANCE_FLOATS } from '../core/render/instancing';
 import { EngineQuality, TerrainQuality } from '../core/render/engine-quality';
 import { Camera } from '../entities/camera';
-import { SceneEntity } from '../entities/entity';
 import { LitMaterial } from '../materials/lit-material';
-import { LitShader } from '../shaders/lit-shader';
 import { TerrainBehaviour } from './terrain-behaviour';
-import { BUILTIN_PROP, PropDraw, PropLibrary, TerrainPropEntry } from './terrain-prop-entries';
+import { BUILTIN_PROP, PropLibrary, TerrainPropEntry } from './terrain-prop-entries';
 import { PropTiles } from './terrain-prop-tiles';
-import { GRASS_CHANNEL, DEFAULT_GRASS, GrassTuftOptions, GrassTiles } from './grass-tiles';
+import { BLADE_LEVELS, CARPET_PATCH, GrassBlades } from './grass/grass-blades';
+import { GrassField, GrassPart } from './grass/grass-field';
+import { BladeTufts, GrassDress, GrassHost, GrassLevel, PlainTufts, PropTufts } from './grass/grass-parts';
+import { GrassPatches } from './grass/grass-patches';
+import { GrassSlope } from './grass/grass-slope';
+import { GroundTint } from './grass/ground-tint';
+import { GRASS_CHANNEL, GRASS_DENSITY, GRASS_PRESETS, DEFAULT_GRASS, DEFAULT_TUFT, GrassTuftOptions, GrassTiles } from './grass-tiles';
 import { PropDraws } from './prop-draws';
 import { PropEntries } from './prop-entries';
 import { Biomes } from './terrain-biomes';
@@ -32,6 +38,11 @@ export interface GrassKind {
   /** A tuft's height and width (m). */
   height: number;
   width: number;
+  /**
+   * A blade's width (m), in place of the tuft's `bladeWidth`: thin blades at levels of detail,
+   * which take the colour and the slope of their ground. Kinds saved without it are drawn as they were.
+   */
+  blade?: number;
   /** The blades' colour (0 to 1). */
   color: [number, number, number];
   /** How much darker the foot is (0 to 1). */
@@ -43,12 +54,11 @@ export interface GrassKind {
   weight: number;
 }
 
-/** A kind ready to draw. */
-interface DrawnKind { mesh: MeshData; material: LitMaterial; height: number; width: number; tipShade: number; tipColor: [number, number, number, number]; weight: number }
+/** A kind ready to draw: its mesh at every distance, or its levels of detail. */
+interface DrawnKind { mesh: MeshData | null; levels: GrassLevel[]; dress: GrassDress; height: number; width: number; weight: number }
 
-/** A structure holding the key and the parts (entities/renderers) of a grass tile. */
-interface GrassTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number; draw?: PropDraw }[] }
-
+/** The carpet's patches a square metre, a tile's side (m) and how many more of its tiles are made a frame. */
+const CARPET = { density: 9, tile: 8, perFrame: 2 };
 /**
  * TerrainGrassBehaviour manages the rendering and placement of grass tufts across the terrain tiles.
  * It dynamically generates, updates, and removes grass tiles based on camera proximity and terrain changes.
@@ -67,7 +77,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   }
 
   seed = DEFAULT_GRASS.seed;
-  /** Tufts a square metre where grass covers the ground fully (0 for none). */
+  /** Tufts a square metre where grass covers the ground fully (0 for none), in front of the camera: fewer further away. */
   density = DEFAULT_GRASS.density;
   layers = [...DEFAULT_GRASS.layers];
   height = DEFAULT_GRASS.height;
@@ -78,9 +88,9 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   /** Metres from the camera with grass; it thins out towards it. */
   radius = 60;
   /** A tile's side (m). */
-  tile = 16;
+  tile = 12;
   /** Tiles made a frame. */
-  perFrame = 1;
+  perFrame = 2;
   /** Direction (x, z), strength (m at the tip) and speed. Set before the first tiles are made. */
   wind: [number, number, number, number] = [0.8, 0.6, 0.12, 1.6];
   /** How much darker the foot of a blade is than its tip. */
@@ -89,6 +99,10 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   kinds: GrassKind[] = [];
   /** 0 an even mix of the kinds, 1 clear patches of each. */
   patches = 0.7;
+  /** Short grass between the tufts, near the camera: 0 none, 1 thick (none in scenes saved before it). */
+  carpet = 1;
+  /** Metres from the camera with it. */
+  carpetRadius = 14;
   /** Waits for a stroke to end before making the tiles it changed. */
   holdDuringStrokes = true;
   /** Where the grass is centred (world space); the main camera when null. */
@@ -103,10 +117,13 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   entries: TerrainPropEntry[] = [];
   private library: PropLibrary;
 
-  private readonly tiles = new Map<string, GrassTile>();
+  private readonly tufts = new GrassField();
+  private readonly short = new GrassField();
   private version = 0;
   private drawnKinds: DrawnKind[] = [];
   private kindsKey = '';
+  private carpetDress: GrassDress | null = null;
+  private carpetMesh: MeshData | null = null;
 
   /**
    * Constructs the TerrainGrassBehaviour.
@@ -120,7 +137,9 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     this.material.roughness = 0.9;
     this.mesh = GrassTiles.tuft();
     this.library = new PropLibrary(gl);
-    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tiles', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey', 'library', 'entries');
+    this.kinds = [structuredClone(GRASS_PRESETS[0])];
+    this.density = GRASS_DENSITY;
+    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tufts', 'short', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey', 'carpetDress', 'carpetMesh', 'library', 'entries');
   }
 
   /**
@@ -153,6 +172,9 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     const { kinds, layers, wind, entries, ...rest } = jsonObject as { kinds?: GrassKind[]; layers?: number[]; wind?: number[]; entries?: unknown } & JsonSerializedData;
+    // What scenes from before these had.
+    this.carpet = 0;
+    this.kinds = [];
     this.deserializeAutomatically(rest);
     this.entries = PropEntries.read(entries);
     if (Array.isArray(kinds)) this.kinds = structuredClone(kinds);
@@ -165,9 +187,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
    * @returns {number} The total count of drawn instances.
    */
   get drawn(): number {
-    let n = 0;
-    for (const t of this.tiles.values()) for (const p of t.parts) n += p.renderer.instancesDrawn;
-    return n;
+    return this.tufts.drawn + this.short.drawn;
   }
 
   /**
@@ -183,8 +203,8 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
    * Forces a complete rebuild of all grass tiles, typically called when core parameters change (mesh, material, wind).
    */
   rebuild(): void {
-    for (const t of this.tiles.values()) this.drop(t);
-    this.tiles.clear();
+    this.tufts.clear();
+    this.short.clear();
     this.version++;
   }
 
@@ -211,72 +231,34 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
    */
   refresh(): void {
     this.madeNow = 0;
-    const terrain = this.terrain, scene = this.parent?.scene;
-    if (!terrain || !scene) return;
+    const terrain = this.terrain;
+    if (!terrain || !this.parent?.scene) return;
     const eye = this.center ?? Camera.mainCamera?.transform.worldPosition;
     if (!eye) return;
     this.resolveKinds();
-    const local = terrain.toLocal(eye);
-    const ground = terrain.grid.heightAt(local[0], local[2]) ?? local[1];
-    // From high above, the grass is out of reach horizontally too.
-    const above = Math.max(0, local[1] - ground);
+    const local = terrain.toLocal(eye), above = Math.max(0, local[1] - (terrain.grid.heightAt(local[0], local[2]) ?? local[1]));
     // The host's multipliers: a new density changes the tiles' key, so they are made again, `perFrame` a frame.
-    const radius = EngineQuality.scale(this.radius, 'grassRadius');
     const density = EngineQuality.scale(this.density, 'grassDensity');
-    const reach = Math.sqrt(Math.max(0, radius * radius - above * above));
-    const size = this.tile, hold = this.holdDuringStrokes && terrain.history.isOpen;
-    const numbers = `${this.seed}:${density}:${this.layers.join(',')}:${this.height}:${this.width}:${this.water}:${this.autoFill}:${this.version}:${this.kindsKey}:${this.libraryKey}`;
-    const want = new Set<string>();
-    let made = 0;
-    if (density > 0 && reach > 0) {
-      const t0x = Math.floor((local[0] - reach) / size), t1x = Math.floor((local[0] + reach) / size);
-      const t0z = Math.floor((local[2] - reach) / size), t1z = Math.floor((local[2] + reach) / size);
-      // Nearest tiles first.
-      const order: [number, number, number][] = [];
-      for (let tz = t0z; tz <= t1z; tz++) {
-        for (let tx = t0x; tx <= t1x; tx++) {
-          const d = Math.hypot((tx + 0.5) * size - local[0], (tz + 0.5) * size - local[2]) - size * 0.7071;
-          if (d < reach) order.push([tx, tz, Math.max(0, d)]);
-        }
-      }
-      order.sort((a, b) => a[2] - b[2]);
-      for (const [tx, tz, d] of order) {
-        const id = `${tx},${tz}`;
-        const [cx, cz] = terrain.grid.cellAt((tx + 0.5) * size, (tz + 0.5) * size);
-        const chunk = terrain.grid.get(cx, cz);
-        if (!chunk) continue;
-        want.add(id);
-        const key = `${chunk.heightVersion}:${chunk.splatVersion}:${chunk.plantsVersion}:${chunk.biomeVersion}:${numbers}`;
-        let tile = this.tiles.get(id);
-        if ((!tile || tile.key !== key) && !hold && made < this.perFrame) {
-          made++;
-        this.madeNow++;
-          if (tile) this.drop(tile);
-          tile = this.make(terrain, tx, tz, key, density);
-          this.tiles.set(id, tile);
-        }
-        if (tile) {
-          const f = GrassTiles.falloff(Math.hypot(d, above), radius);
-          for (const p of tile.parts) {
-            p.renderer.drawCount = Math.round(p.count * f);
-            if (p.draw) PropDraws.setLod(this.gl, p.draw, Math.hypot(d, above));
-          }
-        }
-      }
-    }
-    for (const [id, t] of this.tiles) {
-      if (want.has(id)) continue;
-      this.drop(t);
-      this.tiles.delete(id);
-    }
+    const radius = density > 0 ? EngineQuality.scale(this.radius, 'grassRadius') : 0, blades = this.drawnKinds.some((k) => !k.mesh);
+    const where = `${this.seed}:${this.layers.join(',')}:${this.water}:${this.autoFill}:${this.version}:${this.kindsKey}`;
+    const view = { terrain, x: local[0], z: local[2], above, hold: this.holdDuringStrokes && terrain.history.isOpen };
+    this.madeNow = this.tufts.refresh({
+      ...view, radius, size: this.tile, perFrame: this.perFrame, key: `${where}:${density}:${radius}:${this.height}:${this.width}:${this.libraryKey}`,
+      share: (d) => (blades ? GrassBlades.share(d, radius) : GrassTiles.falloff(d, radius)), make: (tx, tz) => this.make(terrain, tx, tz, density, radius),
+    });
+    const thick = density > 0 ? this.carpet * Math.min(1, EngineQuality.scale(1, 'grassDensity')) : 0, reach = thick > 0 ? Math.min(this.carpetRadius, radius) : 0;
+    this.madeNow += this.short.refresh({
+      ...view, radius: reach, size: CARPET.tile, perFrame: this.perFrame * CARPET.perFrame, key: `${where}:${thick}:${reach}`,
+      share: () => 1, make: (tx, tz) => this.makeCarpet(terrain, tx, tz, thick, reach),
+    });
   }
 
   /**
    * Cleans up all associated grass tiles and entities when the behaviour is destroyed.
    */
   override destroy(): void {
-    for (const t of this.tiles.values()) this.drop(t);
-    this.tiles.clear();
+    this.tufts.clear();
+    this.short.clear();
     super.destroy();
   }
 
@@ -288,45 +270,84 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     const key = JSON.stringify([this.kinds, this.patches, this.tipShade, this.height, this.width]);
     if (key === this.kindsKey && this.drawnKinds.length) return;
     this.kindsKey = key;
+    this.carpetDress = null;
     if (!this.kinds.length) {
-      this.drawnKinds = [{ mesh: this.mesh, material: this.material, height: this.height, width: this.width, tipShade: this.tipShade, tipColor: [0, 0, 0, 0], weight: 1 }];
+      const dress: GrassDress = { material: this.material, tipShade: this.tipShade, tipColor: [0, 0, 0, 0] };
+      this.drawnKinds = [{ mesh: this.mesh, levels: [], dress, height: this.height, width: this.width, weight: 1 }];
       return;
     }
-    this.drawnKinds = this.kinds.map((k) => {
-      const m = new LitMaterial();
-      m.color = new Color(k.color[0], k.color[1], k.color[2], 1);
-      m.specularStrength = 0.05;
-      m.roughness = 0.9;
-      return {
-        mesh: GrassTiles.tuft(k.tuft), material: m, height: k.height, width: k.width,
-        tipShade: Math.max(0.001, k.tipShade), tipColor: [k.tipColor[0], k.tipColor[1], k.tipColor[2], k.tipAmount], weight: k.weight,
-      };
-    });
+    this.drawnKinds = this.kinds.map((k) => ({
+      mesh: k.blade ? null : GrassTiles.tuft(k.tuft), levels: k.blade ? TerrainGrassBehaviour.levels(k, k.blade) : [], height: k.height, width: k.width, weight: k.weight,
+      dress: TerrainGrassBehaviour.dress(k.color, Math.max(0.001, k.tipShade), [k.tipColor[0], k.tipColor[1], k.tipColor[2], k.tipAmount]),
+    }));
   }
 
-  /**
-   * Generates a single grass tile, potentially splitting it into multiple kinds if mixed grass is configured.
-   * @param terrain The terrain behaviour providing grid access.
-   * @param tx The tile X coordinate.
-   * @param tz The tile Z coordinate.
-   * @param key A unique key derived from terrain chunk data and grass parameters.
-   * @param density The density factor for grass placement.
-   * @returns {GrassTile} The generated tile structure containing parts.
-   */
-  private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density = this.density): GrassTile {
+  private static dress(color: readonly number[], tipShade: number, tipColor: GrassDress['tipColor']): GrassDress {
+    const material = new LitMaterial();
+    material.color = new Color(color[0], color[1], color[2], 1);
+    material.specularStrength = 0.05;
+    material.roughness = 0.9;
+    return { material, tipShade, tipColor };
+  }
+
+  /** A kind's meshes; the distances are those of a reach of 60 m, and `make` fits them to the grass's own. */
+  private static levels(k: GrassKind, blade: number): GrassLevel[] {
+    return BLADE_LEVELS.map((l, i) => ({
+      mesh: GrassBlades.tuft({ ...DEFAULT_TUFT, ...k.tuft }, blade / 2 / Math.max(k.width, 0.01), l), from: i ? BLADE_LEVELS[i - 1].to : 0, to: l.to,
+    }));
+  }
+
+  /** What a tile draws, each kind on its own when they are mixed. */
+  private make(terrain: TerrainBehaviour, tx: number, tz: number, density: number, radius: number): GrassPart[] {
     const enabled = this.entries.filter((e) => e.enabled);
-    if (enabled.length) return this.makeFromEntries(terrain, tx, tz, key, density, enabled);
+    if (enabled.length) return this.makeFromEntries(terrain, tx, tz, density, radius, enabled);
     const kinds = this.drawnKinds, single = kinds.length === 1;
     const { data, count } = GrassTiles.create(terrain.grid, tx, tz, this.tile, (x, z, out) => Biomes.cover(terrain, x, z, out, 'grass'), {
       seed: this.seed, density, layers: this.layers, water: this.water, fill: this.autoFill,
       height: single ? kinds[0].height : 1, width: single ? kinds[0].width : 1,
     });
     const groups = single ? [{ data, count }] : GrassTiles.split(data, count, kinds, this.seed, this.patches);
-    const parts: GrassTile['parts'] = [];
-    groups.forEach((g, k) => {
-      if (g.count) parts.push(this.kindPart(kinds[k], tx, tz, g.data, g.count));
+    return groups.flatMap((g, k) => (g.count ? [this.kindPart(terrain, kinds[k], g.data, g.count, radius, this.groundAt(terrain, tx, tz, this.tile))] : []));
+  }
+
+  /** The short grass of a tile, in the colours of the kinds together. */
+  private makeCarpet(terrain: TerrainBehaviour, tx: number, tz: number, thick: number, reach: number): GrassPart[] {
+    const { data, count } = GrassTiles.create(terrain.grid, tx, tz, CARPET.tile, (x, z, out) => Biomes.cover(terrain, x, z, out, 'grass'), {
+      seed: this.seed + 77, density: CARPET.density * thick, layers: this.layers, water: this.water, fill: this.autoFill, height: CARPET_PATCH.height, width: CARPET_PATCH.reach,
     });
-    return { key, parts };
+    if (!count) return [];
+    GrassPatches.write(data, count, this.seed);
+    GrassSlope.write(terrain.grid, data, count);
+    const levels = [{ mesh: (this.carpetMesh ??= GrassBlades.carpet()), from: 0, to: Infinity }];
+    return [new BladeTufts(this.host, levels, (this.carpetDress ??= this.dressCarpet()), data, count, [reach * 0.55, reach], this.groundAt(terrain, tx, tz, CARPET.tile))];
+  }
+
+  private dressCarpet(): GrassDress {
+    const kinds = this.drawnKinds, all = kinds.reduce((n, k) => n + k.weight, 0) || 1, mean = (of: (d: GrassDress) => number) => kinds.reduce((n, k) => n + of(k.dress) * k.weight, 0) / all;
+    const color = [mean((d) => d.material.color.r), mean((d) => d.material.color.g), mean((d) => d.material.color.b)];
+    return TerrainGrassBehaviour.dress(color, 0.25, [mean((d) => d.tipColor[0]), mean((d) => d.tipColor[1]), mean((d) => d.tipColor[2]), mean((d) => d.tipColor[3]) * 0.5]);
+  }
+
+  /** The colour of the ground of a tile, as its layers look when it is asked for. */
+  private groundAt(terrain: TerrainBehaviour, tx: number, tz: number, size: number): () => BladesLook['ground'] {
+    const m = terrain.material, sum = new Float32Array(8), one = new Float32Array(8);
+    for (const [u, v] of [[0.5, 0.5], [0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]]) terrain.layerWeightsAt((tx + u) * size, (tz + v) * size, one).forEach((w, i) => { sum[i] += w; });
+    // That of the grass's own layers where there are any: at an edge it is on them.
+    const own = sum.map((w, i) => (this.layers.includes(i) ? w : 0)), weights = own.some((w) => w > 0.05) ? own : sum;
+    let stamp = '', ground: BladesLook['ground'] = [0, 0, 0, 0];
+    return () => {
+      const now = m.groundStamp;
+      if (now !== stamp) {
+        const [r, g, b] = GroundTint.mix(m.layers.map((_, i) => m.groundColor(i)), weights) ?? [0.04, 0.07, 0.01];
+        stamp = now;
+        ground = [r, g, b, m.macroVariation];
+      }
+      return ground;
+    };
+  }
+
+  private get host(): GrassHost {
+    return { gl: this.gl, parent: this.parent!, wind: this.wind };
   }
 
   /**
@@ -334,7 +355,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
    * suit, drawn from its prop (by variant, at the level of detail for the
    * distance) or, for `builtin:` entries, as a built-in tuft.
    */
-  private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number, enabled: TerrainPropEntry[]): GrassTile {
+  private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, density: number, radius: number, enabled: TerrainPropEntry[]): GrassPart[] {
     const sets = enabled.map((e) => (e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)));
     // Props as tall as the behaviour's tufts at size 1; built-in kinds are sized below.
     const scaled = enabled.map((e, k) => PropEntries.scaled(e, PropEntries.unit(sets[k], this.height, 'height')));
@@ -342,7 +363,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
       seed: this.seed, density, water: this.water, shore: 0.1, fill: this.autoFill, channel: GRASS_CHANNEL, clusters: 0,
       smallMostly: false, tint: [0.35, 0.65], sinks: sets.map((set) => (set ? set.header.footprint.sink : 0.03)),
     });
-    const parts: GrassTile['parts'] = [];
+    const parts: GrassPart[] = [];
     groups.forEach((g, k) => {
       if (!g.count) return;
       const entry = enabled[k], set = sets[k];
@@ -353,55 +374,30 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
           g.data[i * INSTANCE_FLOATS + 4] *= kind.width;
           g.data[i * INSTANCE_FLOATS + 5] *= kind.height;
         }
-        parts.push(this.kindPart(kind, tx, tz, g.data, g.count));
+        parts.push(this.kindPart(terrain, kind, g.data, g.count, radius, this.groundAt(terrain, tx, tz, this.tile)));
         return;
       }
       if (!set?.lods.length) return;
       PropTiles.splitVariants(g, set.lods.length).forEach((v, variant) => {
         if (!v.count) return;
         const draw = PropDraws.create(this.gl, this.parent!, set, variant, v.data, v.count, { name: `Grass ${tx},${tz}`, wind: this.wind, shadows: false, lod: 0 });
-        draw.renderer.statsGroup = 'grass';
-        this.parent!.scene!.addEntity(draw.entity);
-        parts.push({ entity: draw.entity, renderer: draw.renderer, count: v.count, draw });
+        parts.push(new PropTufts(this.host, draw, v.count));
       });
     });
-    return { key, parts };
+    return parts;
   }
 
-  /** A renderer of built-in tufts of one kind on a tile. */
-  private kindPart(kind: DrawnKind, tx: number, tz: number, data: Float32Array, count: number): GrassTile['parts'][number] {
-    const e = new SceneEntity(`Grass ${tx},${tz}`);
-    e.transient = true;
-    e.transform.setParent(this.transform);
-    const r = new InstancedMeshRendererBehaviour(this.gl);
-    r.statsGroup = 'grass';
-    r.mesh = new Mesh();
-    kind.mesh.sharesBuffers = true;
-    r.mesh.meshData = kind.mesh;
-    const shader = new LitShader(this.gl, kind.material);
-    // Every tile of a kind uses one program: compiled once, not per tile.
-    shader.shareProgram = true;
-    r.shader = shader;
-    r.wind = this.wind;
-    r.tipShade = kind.tipShade;
-    r.tipColor = kind.tipColor;
-    r.castShadows = false;
-    r.enableCullFace = false;
-    r.setInstances(data, count);
-    e.addBehaviour(r);
-    this.parent!.scene!.addEntity(e);
-    return { entity: e, renderer: r, count };
+  /** Built-in tufts of one kind on a tile. */
+  private kindPart(terrain: TerrainBehaviour, kind: DrawnKind, data: Float32Array, count: number, radius: number, ground: () => BladesLook['ground']): GrassPart {
+    if (kind.mesh) return new PlainTufts(this.host, kind.mesh, kind.dress, data, count);
+    GrassPatches.write(data, count, this.seed);
+    GrassSlope.write(terrain.grid, data, count);
+    const k = radius / 60, levels = kind.levels.map((l) => ({ mesh: l.mesh, from: l.from * k, to: l.to * k }));
+    return new BladeTufts(this.host, levels, kind.dress, data, count, [radius * 0.7, radius], ground);
   }
 
   /** Changes with the entries and as their props load: the tiles are made again then. */
   private get libraryKey(): string {
     return this.entries.some((e) => e.enabled) ? `${JSON.stringify(this.entries)}:${this.library.version}` : '';
-  }
-
-  private drop(t: GrassTile): void {
-    for (const p of t.parts) {
-      this.parent?.scene?.removeEntity(p.entity);
-      p.entity.transform.setParent(null);
-    }
   }
 }
