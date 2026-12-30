@@ -154,7 +154,7 @@
 </tr>
 </tbody>
 </table>
-<p>Units: metres, seconds, degrees in the Euler API, and colours in linear 0–1 RGB (the pipeline encodes sRGB at the end, so <code>gl.clearColor</code> and the fog colour are linear too).</p>
+<p>Units: metres, seconds, degrees in the Euler API, and colours in linear 0–1 RGB (the pipeline encodes sRGB at the end, so the background given to <code>engine.render</code> and the fog colour are linear too).</p>
 <h2 id="guide" class="tsd-anchor-link">Guide<a href="#guide" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>How to do things with the public API, with examples that compile and run. It has a site of its own, <a href="https://tugapse.github.io/omega-game-engine/guide/">tugapse.github.io/omega-game-engine/guide</a>, beside the reference of every class.</p>
 <table>
 <thead>
@@ -424,6 +424,7 @@ The nearest shadow-casting lights to the camera get the budget.</li>
 <li><strong>Each layer</strong> has a ground texture (made in code, such as grass, dirt, rock, snow, sand or gravel, or from images), a tiling, a tint, and rules on height and slope with noisy edges.</li>
 <li><strong>Order.</strong> Each layer covers the ones before it wherever its rules hold. The painted splat (two RGBA textures per chunk) goes on top; its weights add up to how much it covers.</li>
 <li><strong>Blending.</strong> Layers blend by the height of their textures, with triplanar mapping on steep slopes (<code>triplanar</code>) and a large-scale variation that hides the tiling.</li>
+<li><strong>Depth.</strong> A layer with a <code>depth</code> (m) is drawn with parallax within 18 m of the camera: its stones stand out and hide each other. The depth comes from the height in the colour's alpha. <code>parallax</code> turns it off, as Low and Medium quality do.</li>
 <li><strong>Code.</strong> All of this is in <code>terrain.frag</code>; <code>terrain-rules.ts</code> does the same sums in TypeScript.</li>
 </ul>
 <p><strong>Editing</strong>, in world space:</p>
@@ -485,7 +486,7 @@ The nearest shadow-casting lights to the camera get the budget.</li>
 <p><strong>Instancing.</strong> An <a href="classes/behaviours_renderer_instanced-mesh-renderer-behaviour.InstancedMeshRendererBehaviour.html"><code>InstancedMeshRendererBehaviour</code></a> draws one mesh many times in a single call.</p>
 <ul>
 <li><strong>Instances.</strong> Each instance (<a href="classes/core_render_instancing.Instancing.html#pack"><code>Instancing.pack</code></a>) has a place, a turn about y, width and height scales, a tint and a phase. <code>drawCount</code> draws only the first ones.</li>
-<li><strong>Shader defines.</strong>
+<li><strong>Shader variants.</strong> A renderer asks its shader for what it needs (<a href="classes/shaders_shader-variant.ShaderVariant.html"><code>ShaderVariant</code></a>), so one shader serves plain, skinned and instanced meshes.
 <ul>
 <li><code>INSTANCED</code> reads the instances, in lit shaders and shadow casters.</li>
 <li><code>WIND</code> sways a mesh by its uv's v.</li>
