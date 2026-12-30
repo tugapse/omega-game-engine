@@ -22,7 +22,7 @@ import { BUILTIN_PROP, PropLibrary, TerrainPropEntry } from './terrain-prop-entr
 import { PropTiles } from './terrain-prop-tiles';
 import { BLADE_LEVELS, CARPET_PATCH, GrassBlades } from './grass/grass-blades';
 import { GrassField, GrassPart } from './grass/grass-field';
-import { BladeTufts, GrassDress, GrassHost, GrassLevel, PlainTufts, PropTufts } from './grass/grass-parts';
+import { BladeTufts, GrassDress, GrassHost, GrassLevel, PlainTufts, PropTufts, TuftLook, TuftLooks } from './grass/grass-parts';
 import { GrassPatches } from './grass/grass-patches';
 import { GrassSlope } from './grass/grass-slope';
 import { GroundTint } from './grass/ground-tint';
@@ -130,6 +130,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   private drawnKinds: DrawnKind[] = [];
   private kindsKey = '';
   private carpetDress: GrassDress | null = null;
+  private carpetKey = '';
   private carpetMesh: MeshData | null = null;
 
   /**
@@ -146,7 +147,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     this.library = new PropLibrary(gl);
     this.kinds = [structuredClone(GRASS_PRESETS[0])];
     this.density = GRASS_DENSITY;
-    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tufts', 'short', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey', 'carpetDress', 'carpetMesh', 'library', 'entries');
+    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tufts', 'short', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey', 'carpetDress', 'carpetKey', 'carpetMesh', 'library', 'entries');
   }
 
   /**
@@ -246,7 +247,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     const local = terrain.toLocal(eye), above = Math.max(0, local[1] - (terrain.grid.heightAt(local[0], local[2]) ?? local[1]));
     // The host's multipliers: a new density changes the tiles' key, so they are made again, `perFrame` a frame.
     const density = EngineQuality.scale(this.density, 'grassDensity');
-    const radius = density > 0 ? EngineQuality.scale(this.radius, 'grassRadius') : 0, blades = this.drawnKinds.some((k) => !k.mesh);
+    const radius = density > 0 ? EngineQuality.scale(this.radius, 'grassRadius') : 0, blades = this.hasBlades;
     const where = `${this.seed}:${this.layers.join(',')}:${this.water}:${this.autoFill}:${this.version}:${this.kindsKey}`;
     const view = { terrain, x: local[0], z: local[2], above, hold: this.holdDuringStrokes && terrain.history.isOpen };
     this.madeNow = this.tufts.refresh({
@@ -255,7 +256,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     });
     const thick = density > 0 ? this.carpet * Math.min(1, EngineQuality.scale(1, 'grassDensity')) : 0, reach = thick > 0 ? Math.min(this.carpetRadius, radius) : 0;
     this.madeNow += this.short.refresh({
-      ...view, radius: reach, size: CARPET.tile, perFrame: this.perFrame * CARPET.perFrame, key: `${where}:${thick}:${reach}`,
+      ...view, radius: reach, size: CARPET.tile, perFrame: this.perFrame * CARPET.perFrame, key: `${where}:${thick}:${reach}:${this.libraryKey}`,
       share: () => 1, make: (tx, tz) => this.makeCarpet(terrain, tx, tz, thick, reach),
     });
   }
@@ -304,9 +305,19 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     }));
   }
 
+  private get enabledEntries(): TerrainPropEntry[] {
+    return this.entries.filter((e) => e.enabled);
+  }
+
+  /** Whether some of it has levels of detail of its own: it thins out sooner. */
+  private get hasBlades(): boolean {
+    const enabled = this.enabledEntries;
+    return enabled.length ? enabled.some((e) => e.asset.startsWith(BUILTIN_PROP) || !!this.library.get(e.asset)?.header.metres) : this.drawnKinds.some((k) => !k.mesh);
+  }
+
   /** What a tile draws, each kind on its own when they are mixed. */
   private make(terrain: TerrainBehaviour, tx: number, tz: number, density: number, radius: number): GrassPart[] {
-    const enabled = this.entries.filter((e) => e.enabled);
+    const enabled = this.enabledEntries;
     if (enabled.length) return this.makeFromEntries(terrain, tx, tz, density, radius, enabled);
     return KindGroups.of(this.drawnKinds, this.layers).flatMap((group, i) => this.makeGroup(terrain, tx, tz, density, radius, group, this.seed + i * 131));
   }
@@ -331,10 +342,29 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     GrassPatches.write(data, count, this.seed);
     GrassSlope.write(terrain.grid, data, count);
     const levels = [{ mesh: (this.carpetMesh ??= GrassBlades.carpet()), from: 0, to: Infinity }];
-    return [new BladeTufts(this.host, levels, (this.carpetDress ??= this.dressCarpet()), data, count, [reach * 0.55, reach], this.groundAt(terrain, tx, tz, CARPET.tile))];
+    return [new BladeTufts(this.host, levels, TuftLooks.dyed(this.dressCarpet()), data, count, [reach * 0.55, reach], this.groundAt(terrain, tx, tz, CARPET.tile))];
   }
 
+  /** Its colour is that of the grass around it. */
   private dressCarpet(): GrassDress {
+    const key = this.libraryKey;
+    if (!this.carpetDress || this.carpetKey !== key) this.carpetDress = this.carpetOfProps() ?? this.carpetOfKinds();
+    this.carpetKey = key;
+    return this.carpetDress;
+  }
+
+  private carpetOfProps(): GrassDress | null {
+    const props = this.enabledEntries.flatMap((e) => {
+      const tint = e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)?.header.tint;
+      return tint ? [{ tint, weight: e.weight }] : [];
+    });
+    const all = props.reduce((n, p) => n + p.weight, 0);
+    if (!all) return null;
+    const color = [0, 1, 2].map((c) => props.reduce((n, p) => n + p.tint[c] * p.weight, 0) / all);
+    return TerrainGrassBehaviour.dress(color, 0.25, [color[0], color[1], color[2], 0]);
+  }
+
+  private carpetOfKinds(): GrassDress {
     // It grows on the grass's own layers, among the kinds that do.
     const there = this.drawnKinds.filter((k) => !k.layers?.length), kinds = there.length ? there : this.drawnKinds, all = kinds.reduce((n, k) => n + k.weight, 0) || 1, mean = (of: (d: GrassDress) => number) => kinds.reduce((n, k) => n + of(k.dress) * k.weight, 0) / all;
     const color = [mean((d) => d.material.color.r), mean((d) => d.material.color.g), mean((d) => d.material.color.b)];
@@ -370,13 +400,13 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
    */
   private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, density: number, radius: number, enabled: TerrainPropEntry[]): GrassPart[] {
     const sets = enabled.map((e) => (e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)));
-    // Props as tall as the behaviour's tufts at size 1; built-in kinds are sized below.
-    const scaled = enabled.map((e, k) => PropEntries.scaled(e, PropEntries.unit(sets[k], this.height, 'height')));
+    // As tall as they say at size 1, or else as the behaviour's tufts; built-in kinds are sized below.
+    const scaled = enabled.map((e, k) => PropEntries.scaled(e, PropEntries.unit(sets[k], sets[k]?.header.metres ?? this.height, 'height')));
     const groups = PropTiles.create(terrain.grid, tx, tz, this.tile, (x, z, out) => Biomes.cover(terrain, x, z, out, 'grass'), scaled, this.layers, {
       seed: this.seed, density, water: this.water, shore: 0.1, fill: this.autoFill, channel: GRASS_CHANNEL, clusters: 0,
       smallMostly: false, tint: [0.35, 0.65], sinks: sets.map((set) => (set ? set.header.footprint.sink : 0.03)),
     });
-    const parts: GrassPart[] = [];
+    const parts: GrassPart[] = [], ground = this.groundAt(terrain, tx, tz, this.tile);
     groups.forEach((g, k) => {
       if (!g.count) return;
       const entry = enabled[k], set = sets[k];
@@ -387,12 +417,17 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
           g.data[i * INSTANCE_FLOATS + 4] *= kind.width;
           g.data[i * INSTANCE_FLOATS + 5] *= kind.height;
         }
-        parts.push(this.kindPart(terrain, kind, g.data, g.count, radius, this.groundAt(terrain, tx, tz, this.tile)));
+        parts.push(this.kindPart(terrain, kind, g.data, g.count, radius, ground));
         return;
       }
       if (!set?.lods.length) return;
       PropTiles.splitVariants(g, set.lods.length).forEach((v, variant) => {
         if (!v.count) return;
+        if (set.header.metres) {
+          const levels = TuftLooks.levels(set, variant, radius);
+          parts.push(this.bladePart(terrain, levels, TuftLooks.baked(set), v.data, v.count, radius, ground));
+          return;
+        }
         const draw = PropDraws.create(this.gl, this.parent!, set, variant, v.data, v.count, { name: `Grass ${tx},${tz}`, wind: this.wind, shadows: false, lod: 0 });
         parts.push(new PropTufts(this.host, draw, v.count));
       });
@@ -402,15 +437,20 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
 
   /** Built-in tufts of one kind on a tile. */
   private kindPart(terrain: TerrainBehaviour, kind: DrawnKind, data: Float32Array, count: number, radius: number, ground: () => BladesLook['ground']): GrassPart {
-    if (kind.mesh) return new PlainTufts(this.host, kind.mesh, kind.dress, data, count);
+    const look = TuftLooks.dyed(kind.dress), k = radius / 60;
+    if (kind.mesh) return new PlainTufts(this.host, kind.mesh, look, data, count);
+    return this.bladePart(terrain, kind.levels.map((l) => ({ mesh: l.mesh, from: l.from * k, to: l.to * k })), look, data, count, radius, ground);
+  }
+
+  /** Tufts at their levels of detail, on the slope and in the colour of their ground. */
+  private bladePart(terrain: TerrainBehaviour, levels: GrassLevel[], look: TuftLook, data: Float32Array, count: number, radius: number, ground: () => BladesLook['ground']): GrassPart {
     GrassPatches.write(data, count, this.seed);
     GrassSlope.write(terrain.grid, data, count);
-    const k = radius / 60, levels = kind.levels.map((l) => ({ mesh: l.mesh, from: l.from * k, to: l.to * k }));
-    return new BladeTufts(this.host, levels, kind.dress, data, count, [radius * 0.7, radius], ground);
+    return new BladeTufts(this.host, levels, look, data, count, [radius * 0.7, radius], ground);
   }
 
   /** Changes with the entries and as their props load: the tiles are made again then. */
   private get libraryKey(): string {
-    return this.entries.some((e) => e.enabled) ? `${JSON.stringify(this.entries)}:${this.library.version}` : '';
+    return this.enabledEntries.length ? `${JSON.stringify(this.entries)}:${this.library.version}` : '';
   }
 }

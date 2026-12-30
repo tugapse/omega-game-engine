@@ -54,8 +54,13 @@ export interface PropBinHeader {
   alphaCutoff?: number;
   /** The uvs go past the top and bottom of the textures, which repeat there (bark up a tree); absent: they end at their edges. */
   repeatsUp?: boolean;
-  /** A tree's height in metres at size 1; absent: the terrain's own (`PROP_METRES.tree`). */
+  /**
+   * Height in metres at size 1, of trees and grass; absent: the terrain's own (`PROP_METRES.tree`, the
+   * grass's `height`). Grass with it is drawn as the terrain's blades are: on the slope and in the colour of its ground.
+   */
   metres?: number;
+  /** The average colour of grass (sRGB, 0 to 1), for the short grass around it. */
+  tint?: [number, number, number];
   /** Start distance (metres) of levels of detail 1… */
   lod: number[];
   variants: number;

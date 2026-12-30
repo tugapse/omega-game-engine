@@ -202,6 +202,13 @@ vec2 calculateBlinnPhong(vec3 lightDir, vec3 viewDir, vec3 normal, float shinine
 
 @INCLUDE_SKY_CLOUD_SHADOW_FUNC
 
+// How far up its blade a pixel is.
+#if defined(GRASS_BLADES) && defined(PROP)
+#define BLADE_UP v_prop.z
+#elif defined(GRASS_BLADES)
+#define BLADE_UP v_uv.y
+#endif
+
 // Leaves let light through: it goes on round to their far side.
 #if defined(ALPHA_CUT) && (defined(PROP) || defined(IMPOSTOR))
 const float LEAF_WRAP = 0.5;
@@ -218,7 +225,7 @@ vec3 applyDirectionalLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal,
 #endif
 #ifdef GRASS_BLADES
     // Against the light the blades glow, more towards the tip.
-    intensities.x += pow(max(dot(viewDir, -lightDir), 0.0), 4.0) * 0.9 * v_uv.y;
+    intensities.x += pow(max(dot(viewDir, -lightDir), 0.0), 4.0) * 0.9 * BLADE_UP;
 #endif
     
     if (intensities.x <= 0.0) return vec3(0.0);
