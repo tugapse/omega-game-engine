@@ -188,17 +188,13 @@ export class SkyboxShader extends Shader {
 
 
 
-  /**
-    Initializes the shader by setting the correct file paths for the vertex and fragment shaders before calling the parent initialize method.
-   * @override
-   * @returns {Promise<void>} A promise that resolves when initialization is complete.
-   */
-  public override initialize(): Promise<boolean> {
+  /** Its files, and the parts this sky has. */
+  protected override prepare(): boolean {
     this.fragUri = ShaderSources.frag.skybox;
     this.vertexUri = ShaderSources.vertex.skybox;
     this.shareProgram = true;
     this.defines = this.features;
-    return super.initialize();
+    return true;
   }
 
   /** The parts this sky has, as its program's defines: the others cost nothing. */
@@ -237,11 +233,6 @@ export class SkyboxShader extends Shader {
     this.setVec4(ShaderUniformsEnum.U_PANORAMA_LOOK, [panoramaRotation.value / 360, panoramaExposure.value, shown.width, this.withoutSunDisc ? 20 : 64000]);
   }
 
-  /** While a program with other parts compiles the sky goes on with the one it has. */
-  public override use(): void {
-    if (this._shaderProgram) this.gl.useProgram(this._shaderProgram);
-  }
-
   /**
     Loads the cubemap material's properties into the shader's uniforms.
    * This includes the base color and the cubemap texture.
@@ -252,7 +243,7 @@ export class SkyboxShader extends Shader {
     if (!this.material) return; // Material must be present
     if (this.material.panorama) this._panorama ??= new Panorama(this.gl);
     // A part was turned on or off: this frame is drawn as before.
-    if (this._initialized && this.features.join() !== this.defines.join()) this.recompile();
+    this.useDefines(this.features);
     this.use()
     // Await texture loading
     if (this.material.mainTex) {

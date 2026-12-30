@@ -4,6 +4,7 @@ import { INSTANCE_FLOATS, Instancing } from '../core/render/instancing';
 import { TerrainGrid } from './terrain-data';
 import { Noise2D } from './terrain-noise';
 import { SeededRandom } from '../core/seeded-random';
+import { MarkedKind, PaintedKinds } from './painted-kinds';
 import { PlantChannels } from './plant-channels';
 import { GrassKind } from './terrain-grass';
 
@@ -33,12 +34,16 @@ export const DEFAULT_TUFT: Required<GrassTuftOptions> = {
 
 /** Ready-made kinds of grass presets. */
 export const GRASS_PRESETS: GrassKind[] = [
-  { name: 'Meadow', tuft: { ...DEFAULT_TUFT }, height: 0.45, width: 0.3, color: [0.36, 0.56, 0.2], tipShade: 0.55, tipColor: [0.75, 0.85, 0.4], tipAmount: 0.15, weight: 1 },
-  { name: 'Dry', tuft: { ...DEFAULT_TUFT, blades: 7, lean: 0.5, droop: 0.35, bladeWidth: 0.09 }, height: 0.6, width: 0.32, color: [0.55, 0.52, 0.25], tipShade: 0.45, tipColor: [0.92, 0.82, 0.5], tipAmount: 0.6, weight: 1 },
-  { name: 'Moss', tuft: { ...DEFAULT_TUFT, blades: 9, spread: 1, lean: 0.9, bladeWidth: 0.22, heightVariation: 0.6, segments: 2 }, height: 0.12, width: 0.35, color: [0.2, 0.38, 0.14], tipShade: 0.4, tipColor: [0.45, 0.6, 0.2], tipAmount: 0.3, weight: 1 },
-  { name: 'Rushes', tuft: { ...DEFAULT_TUFT, blades: 4, spread: 0.3, lean: 0.15, bladeWidth: 0.07, heightVariation: 0.2, segments: 4 }, height: 1.1, width: 0.25, color: [0.27, 0.45, 0.2], tipShade: 0.5, tipColor: [0.6, 0.5, 0.3], tipAmount: 0.4, weight: 1 },
-  { name: 'Autumn', tuft: { ...DEFAULT_TUFT, blades: 6, droop: 0.5, lean: 0.8 }, height: 0.4, width: 0.32, color: [0.62, 0.4, 0.16], tipShade: 0.5, tipColor: [0.85, 0.3, 0.12], tipAmount: 0.5, weight: 1 },
+  { name: 'Meadow', tuft: { ...DEFAULT_TUFT, blades: 11, segments: 4, spread: 0.85, lean: 0.75, droop: 0.35, heightVariation: 0.55 }, height: 0.42, width: 0.34, blade: 0.02, color: [0.3, 0.46, 0.14], tipShade: 0.35, tipColor: [0.52, 0.64, 0.26], tipAmount: 0.5, weight: 1 },
+  { name: 'Dry', tuft: { ...DEFAULT_TUFT, blades: 13, segments: 4, spread: 0.7, lean: 0.6, droop: 0.5, heightVariation: 0.5 }, height: 0.6, width: 0.36, blade: 0.014, color: [0.5, 0.46, 0.22], tipShade: 0.35, tipColor: [0.82, 0.73, 0.46], tipAmount: 0.65, weight: 1 },
+  { name: 'Moss', tuft: { ...DEFAULT_TUFT, blades: 14, segments: 2, spread: 1, lean: 0.8, heightVariation: 0.6 }, height: 0.12, width: 0.32, blade: 0.022, color: [0.2, 0.34, 0.11], tipShade: 0.35, tipColor: [0.42, 0.52, 0.18], tipAmount: 0.4, weight: 1 },
+  { name: 'Lawn', tuft: { ...DEFAULT_TUFT, blades: 18, segments: 2, spread: 1, lean: 0.5, droop: 0.1, heightVariation: 0.3 }, height: 0.06, width: 0.36, blade: 0.012, color: [0.24, 0.44, 0.12], tipShade: 0.4, tipColor: [0.44, 0.6, 0.22], tipAmount: 0.35, weight: 1, dry: 0 },
+  { name: 'Rushes', tuft: { ...DEFAULT_TUFT, blades: 10, segments: 4, spread: 0.4, lean: 0.35, droop: 0.15, heightVariation: 0.4 }, height: 1.05, width: 0.3, blade: 0.016, color: [0.26, 0.38, 0.17], tipShade: 0.4, tipColor: [0.56, 0.48, 0.27], tipAmount: 0.45, weight: 1 },
+  { name: 'Autumn', tuft: { ...DEFAULT_TUFT, blades: 12, segments: 4, spread: 0.8, lean: 0.8, droop: 0.5, heightVariation: 0.5 }, height: 0.42, width: 0.34, blade: 0.018, color: [0.5, 0.34, 0.14], tipShade: 0.35, tipColor: [0.76, 0.34, 0.14], tipAmount: 0.5, weight: 1 },
 ];
+
+/** Tufts a square metre of new grass. */
+export const GRASS_DENSITY = 8;
 
 /** Options for grass generation. */
 export interface GrassOptions {
@@ -52,6 +57,8 @@ export interface GrassOptions {
   width: number;
   /** The water's level (terrain space) or null: no grass under it. */
   water: number | null;
+  /** The kinds that grow here, and all of them: where another one was painted by itself, none of these do. */
+  kinds?: { here: readonly MarkedKind[]; all: readonly MarkedKind[] };
   /** Grow on the grass layers (true), or only where grass is painted in (false). */
   fill: boolean;
 }
@@ -176,6 +183,9 @@ export class GrassTiles {
         if (!c || c.holeAtLocal(x - c.originX, z - c.originZ)) continue;
         const h = c.heightAtLocal(x - c.originX, z - c.originZ);
         if (o.water !== null && h < o.water + 0.1) continue;
+        // Between the samples a little is left outside what was painted.
+        if (!o.fill && grid.plantsAt(x, z, GRASS_CHANNEL) <= 0) continue;
+        if (o.kinds && GrassTiles.isOthers(grid.plantKindAt(x, z, GRASS_CHANNEL), o.kinds)) continue;
         const fit = fitAt((i + r1) * cell, (j + r2) * cell);
         if (r0 >= fit * 1.15) continue;
         const scale = (0.7 + r3 * 0.6) * (0.6 + 0.4 * Math.min(fit * 1.3, 1));
@@ -191,6 +201,11 @@ export class GrassTiles {
       data.set(tmp, k * INSTANCE_FLOATS);
     }
     return { data, count };
+  }
+
+  /** Whether a mark is that of a kind which does not grow here. */
+  private static isOthers(mark: number, { here, all }: NonNullable<GrassOptions['kinds']>): boolean {
+    return !!mark && PaintedKinds.chosen(mark, here) < 0 && PaintedKinds.chosen(mark, all) >= 0;
   }
 
   /**
@@ -216,9 +231,10 @@ export class GrassTiles {
    * @param kinds Array of GrassKind definitions to split among.
    * @param seed The seed for noise generation.
    * @param patches Controls patchiness (0=even mix, 1=clear patches).
+   * @param painted The kind painted by itself at a place, or -1.
    * @returns {Array<{ data: Float32Array; count: number }>} An array where each element contains the data and count for one grass kind.
    */
-  static split(data: Float32Array, count: number, kinds: { weight: number; height: number; width: number }[], seed = 1, patches = 0.7): { data: Float32Array; count: number }[] {
+  static split(data: Float32Array, count: number, kinds: { weight: number; height: number; width: number }[], seed = 1, patches = 0.7, painted: (x: number, z: number) => number = () => -1): { data: Float32Array; count: number }[] {
     const out = kinds.map(() => ({ data: new Float32Array(count * INSTANCE_FLOATS), count: 0 }));
     if (!kinds.length) return out;
     const noises = kinds.map((_, k) => new Noise2D(seed * 31 + k * 977 + 7));
@@ -233,7 +249,9 @@ export class GrassTiles {
       }
       // A number from the tuft's place, so it keeps its kind.
       let pick = (((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1) + 1) % 1 * total, k = 0;
-      if (total <= 0) { k = 0; } else for (; k < kinds.length - 1; k++) { pick -= shares[k]; if (pick < 0) break; }
+      const only = painted(x, z);
+      if (only >= 0) k = only;
+      else if (total > 0) for (; k < kinds.length - 1; k++) { pick -= shares[k]; if (pick < 0) break; }
       const o = out[k], k1 = o.count * INSTANCE_FLOATS;
       o.data.set(data.subarray(k0, k0 + INSTANCE_FLOATS), k1);
       o.data[k1 + 4] *= kinds[k].width;

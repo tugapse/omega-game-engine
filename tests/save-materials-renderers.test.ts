@@ -39,6 +39,8 @@ describe('LitMaterial saved', () => {
     m.emissiveTex = texture('asset://glow.png');
     m.specularStrength = 0.08;
     m.roughness = 0.8;
+    Object.assign(m.emissiveColor, { r: 1, g: 0.5, b: 0.25 });
+    m.emissiveStrength = 6;
     const back = new LitMaterial();
     await back.fromJson(JSON.parse(JSON.stringify(m.toJsonObject())));
     expect(back.normalTex?.textureUri).toBe('asset://n.png');
@@ -48,6 +50,7 @@ describe('LitMaterial saved', () => {
     expect(back.emissiveTex?.textureUri).toBe('asset://glow.png');
     expect(back.specularStrength).toBe(0.08);
     expect(back.roughness).toBe(0.8);
+    expect([back.emissiveColor.r, back.emissiveColor.g, back.emissiveColor.b, back.emissiveStrength]).toEqual([1, 0.5, 0.25, 6]);
   });
 
   it('does not save the built-in textures put in empty slots', () => {
@@ -87,7 +90,7 @@ describe('Renderer saved', () => {
     const r = new MeshRendererBehaviour(gl);
     r.renderLayer = RenderLayer.TRANSPARENT;
     r.castShadows = false;
-    r.writeToDephBuffer = false;
+    r.writeToDepthBuffer = false;
     r.enableBlend = false;
     r.enableCullFace = false;
     r.blendMode = { sourcefactor: 7, destfactor: 9 } as any;
@@ -95,7 +98,7 @@ describe('Renderer saved', () => {
     back.fromJson(saved(r));
     expect(back.renderLayer).toBe(RenderLayer.TRANSPARENT);
     expect(back.castShadows).toBe(false);
-    expect(back.writeToDephBuffer).toBe(false);
+    expect(back.writeToDepthBuffer).toBe(false);
     expect(back.enableBlend).toBe(false);
     expect(back.enableCullFace).toBe(false);
     expect(back.blendMode).toEqual({ sourcefactor: 7, destfactor: 9 });

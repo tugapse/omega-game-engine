@@ -4,10 +4,10 @@
 import { MeshData } from '../core/mesh';
 import { ModelPartUri } from '../core/model/model-part-uri';
 import { Culling } from '../core/render/culling';
+import { GpuMesh } from '../core/render/gpu-mesh';
+import { SharedMeshes } from '../core/render/mesh-buffers';
 import { FULL_INSTANCES, InstanceBatch } from '../core/render/instancing';
 import { Resources } from '../core/resources/resources';
-import { Shader } from '../shaders/shader';
-import { VertexArray } from '../shaders/vertex-array';
 import { ParticleBuffer } from './particle-buffer';
 import { ParticleInstances } from './particle-instances';
 import { vec3 } from 'gl-matrix';
@@ -27,7 +27,7 @@ interface Loaded {
   weight: number;
   instances: ParticleInstances;
   buffer: WebGLBuffer | null;
-  array: VertexArray;
+  gpu: GpuMesh;
   order: Uint32Array;
   count: number;
 }
@@ -101,10 +101,10 @@ export class ParticleVariants {
     }
   }
 
-  /** What there is to draw besides the system's own mesh, with the buffers a shader made of each. */
-  batches(shader: Shader): InstanceBatch[] {
+  /** What there is to draw besides the system's own mesh. */
+  batches(): InstanceBatch[] {
     return this._all.filter((v) => v.mesh && v.count && v.buffer).map((v) => ({
-      buffer: v.buffer!, count: v.count, mesh: shader.sharedBuffersOf(v.mesh!), indexCount: v.mesh!.indexCount, array: v.array,
+      buffer: v.buffer!, count: v.count, mesh: v.gpu, indexCount: v.mesh!.indexCount,
     }));
   }
 
@@ -115,7 +115,7 @@ export class ParticleVariants {
 
   private start(uri: string, weight: number): Loaded {
     const v: Loaded = {
-      uri, weight, mesh: null, instances: new ParticleInstances(), buffer: null, array: new VertexArray(this._gl), order: new Uint32Array(0), count: 0,
+      uri, weight, mesh: null, instances: new ParticleInstances(), buffer: null, gpu: new GpuMesh(this._gl), order: new Uint32Array(0), count: 0,
     };
     // A row the user has not filled in yet.
     if (uri) this.load(v).catch((error) => console.error(`ParticleSystem: cannot load ${uri}`, error));
@@ -129,11 +129,12 @@ export class ParticleVariants {
     if (!mesh) throw new Error(`the model has no mesh ${part.index}`);
     if (!this._all.includes(v)) return;
     v.mesh = mesh;
+    v.gpu.use(SharedMeshes.of(this._gl, mesh), true);
     this._loaded();
   }
 
   private free(v: Loaded): void {
     if (v.buffer) this._gl.deleteBuffer(v.buffer);
-    v.array.destroy();
+    v.gpu.destroy();
   }
 }

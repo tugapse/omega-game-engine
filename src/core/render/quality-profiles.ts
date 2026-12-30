@@ -35,7 +35,7 @@ const CHOICES: Partial<Record<keyof QualityOverrides, readonly number[]>> = {
   antiAliasing: [AntiAliasing.None, AntiAliasing.Fxaa, AntiAliasing.Msaa],
   shadowFilter: [ShadowFilter.Hard, ShadowFilter.Soft, ShadowFilter.Softer],
 };
-const SWITCHES: readonly (keyof QualityOverrides)[] = ['dynamicResolution', 'shadows', 'triplanar', 'treeShadows', 'softParticles'];
+const SWITCHES: readonly (keyof QualityOverrides)[] = ['dynamicResolution', 'shadows', 'triplanar', 'parallax', 'treeShadows', 'softParticles'];
 
 /** The quality profiles of the running game. */
 export class QualityProfiles {

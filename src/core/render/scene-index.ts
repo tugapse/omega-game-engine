@@ -3,6 +3,7 @@
 // the tests that follow are the same with it and without it, and so is the
 // picture. Off by default: it pays for itself with several thousand entities
 // (10 000: about a third less time), not with a few hundred.
+import { DrawableBehaviour } from '../../behaviours/renderer/drawable-behaviour';
 import { mat4 } from 'gl-matrix';
 import { RendererBehaviour } from '../../behaviours/renderer/renderer-behaviour';
 import { SceneEntity } from '../../entities/entity';
@@ -25,7 +26,7 @@ interface Entry extends TreeItem {
   entity: SceneEntity;
   /** Its place in the scene's list. */
   order: number;
-  renderer: RendererBehaviour | undefined;
+  renderer: DrawableBehaviour | undefined;
   behaviours: number;
   layer: RenderLayer | undefined;
   meshData: unknown;
@@ -146,12 +147,12 @@ export class SceneIndex {
     const { entity } = e, r = e.renderer;
     if (e.behaviours !== entity.behaviours.length || (r && (r.parent !== entity || !entity.behaviours.includes(r)))) {
       e.behaviours = entity.behaviours.length;
-      e.renderer = entity.getBehaviour(RendererBehaviour);
+      e.renderer = entity.getBehaviour(DrawableBehaviour);
       e.moved = -1;
     }
     const renderer = e.renderer;
     if (!renderer) return this.drop(e);
-    const meshData = renderer.mesh?.meshData, vertices = meshData?.vertices, transform = entity.transform;
+    const meshData = renderer instanceof RendererBehaviour ? renderer.mesh?.meshData : undefined, vertices = meshData?.vertices, transform = entity.transform;
     const same = e.moved === transform.version && e.meshData === meshData && e.vertices === vertices && e.layer === renderer.renderLayer;
     // Without bounds yet (a mesh still loading): asked again until it has them.
     if (same && !(e.loose && !e.radius)) return;

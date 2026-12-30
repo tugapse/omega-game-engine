@@ -1,8 +1,7 @@
 // The root of an interface: the elements under its entity are drawn on the
 // screen, over the finished picture, or on a plane in the world.
 import { mat4, vec3 } from 'gl-matrix';
-import { EntityBehaviour } from '../behaviours/entity-behaviour';
-import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
+import { DrawableBehaviour } from '../behaviours/renderer/drawable-behaviour';
 import type { AffineMatrix } from '../core/quads/affine';
 import { QuadRenderer } from '../core/quads/quad-renderer';
 import type { Sphere } from '../core/render/culling';
@@ -41,7 +40,7 @@ export interface UiViewport {
 
 const matrix = mat4.create(), model = mat4.create();
 
-export class UiCanvas extends RendererBehaviour {
+export class UiCanvas extends DrawableBehaviour {
   static override instanciate(gl: WebGL2RenderingContext): UiCanvas {
     return new UiCanvas(gl);
   }
@@ -88,7 +87,6 @@ export class UiCanvas extends RendererBehaviour {
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
     this.renderLayer = RenderLayer.TRANSPARENT;
-    this.castShadows = false;
   }
 
   /** The canvas an element is in. */
@@ -103,10 +101,6 @@ export class UiCanvas extends RendererBehaviour {
   /** It is on, and so is its entity. */
   get shown(): boolean {
     return this.active && !!this.parent?.active && this.parent.show;
-  }
-
-  override get serializesMesh(): boolean {
-    return false;
   }
 
   /** The pipeline draws screen canvases at the end: they are not part of the scene. */
@@ -284,13 +278,12 @@ export class UiCanvas extends RendererBehaviour {
     return false;
   }
 
-  // Not the renderers' own: it has no mesh and no shader to save.
   override toJsonObject(): JsonSerializedData {
-    return SavedFields.write(this, SAVED, EntityBehaviour.prototype.toJsonObject.call(this));
+    return SavedFields.write(this, SAVED, super.toJsonObject());
   }
 
   override fromJson(json: JsonSerializedData): void {
-    EntityBehaviour.prototype.fromJson.call(this, json);
+    super.fromJson(json);
     SavedFields.read(this, SAVED, json);
   }
 }

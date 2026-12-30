@@ -5,9 +5,13 @@ import { Resources } from '../../core/resources/resources';
 import { ModelData, SkinnedMeshData } from '../../core/model/model-data';
 import { ShaderUniformsEnum } from '../../enums/shader-uniforms.enum';
 import { JsonSerializedData } from '../../interfaces/json-serialized-data';
-import { JOINT_TEXTURE_UNIT, ShadowAtlasPass } from '../../core/render/pass/shadow-atlas-pass';
+import { ShadowAtlasPass } from '../../core/render/pass/shadow-atlas-pass';
+import { JOINT_TEXTURE_UNIT } from '../../core/render/shadow-units';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
 import { ModelPartUri } from '../../core/model/model-part-uri';
+import { ShaderVariant } from '../../shaders/shader-variant';
+
+const SKINNED = ShaderVariant.of('SKINNED'), SKINNED_CUT = SKINNED.with('ALPHA_CUT');
 
 /**
  * Draws a mesh deformed by a skeleton (linear blend skinning on the GPU).
@@ -89,13 +93,16 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     return this.loading ?? Promise.resolve();
   }
 
+  override get variant(): ShaderVariant {
+    return super.variant.has('ALPHA_CUT') ? SKINNED_CUT : SKINNED;
+  }
+
   /**
-   * Initializes the shader, sets the SKINNED define, and starts the loading process.
+   * Initializes the shader and starts the loading process.
    */
   protected override initializeShader(): void {
     if (!this.shader) return;
-    if (!this.shader.defines.includes('SKINNED')) this.shader.defines.push('SKINNED');
-    this.shader.initialize();
+    void this.shader.initialize(this.variant);
     this.loading = this.load().catch((error) => console.error(`SkinnedMeshRenderer: cannot load ${this.meshUri}`, error));
   }
 
@@ -116,7 +123,7 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     this.inverseBindMatrices = skin?.inverseBindMatrices ?? [];
 
     this.mesh.meshData = meshData;
-    this.shader!.initBuffers(this._gl, meshData, this.drawPrimitiveType);
+    this.gpuMesh.fill(meshData, this.drawPrimitiveType);
     this.createJointTexture(Math.max(1, this.inverseBindMatrices.length));
     this.jointReach = SkinnedMeshRendererBehaviour.jointReach(meshData, this.inverseBindMatrices);
     this.loaded = true;
@@ -245,16 +252,17 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
    * Renders the skinned mesh, binding the joint texture to the shader.
    */
   override draw(): void {
-    if (!this.loaded || !this.shader?._shaderProgram) return;
+    const shader = this.loaded ? this.readyShader() : null;
+    if (!shader) return;
     const gl = this._gl;
-    this.shader.use();
+    shader.use();
     gl.activeTexture(gl.TEXTURE0 + JOINT_TEXTURE_UNIT);
     gl.bindTexture(gl.TEXTURE_2D, this._jointTexture);
-    const location = this.shader.programState.uniform(ShaderUniformsEnum.U_JOINT_TEXTURE);
+    const location = shader.programState.uniform(ShaderUniformsEnum.U_JOINT_TEXTURE);
     gl.uniform1i(location, JOINT_TEXTURE_UNIT);
     gl.activeTexture(gl.TEXTURE0);
     super.draw();
-    ShadowAtlasPass.disableSkinAttributes(gl, this.shader._shaderProgram);
+    ShadowAtlasPass.disableSkinAttributes(gl, shader.shaderProgram!);
   }
 
   /**

@@ -1,3 +1,4 @@
+import { SavedNames } from '../../core/saved-names';
 import { AnimationClip } from '../animation-clip';
 import { AnimationKey, AnimationTrack, TrackValue } from './animation-track';
 import { TrackSampler } from './track-sampler';
@@ -61,7 +62,7 @@ export class AnimationClipFile {
       .filter((k: any) => Number.isFinite(k?.time) && k.time >= 0 && AnimationClipFile.isValue(k.value))
       .map((k: any) => ({ time: k.time, value: k.value, ease: TrackSampler.eases.includes(k.ease) ? k.ease : 'linear' }))
       .sort((a: AnimationKey, b: AnimationKey) => a.time - b.time);
-    const { component, property } = track;
+    const { component } = track, property = SavedNames.current(track.property);
     return { path: Array.isArray(track.path) ? track.path.map(String) : [], component, property, ...(track.turn === 'shortest' ? { turn: 'shortest' as const } : {}), keys };
   }
 

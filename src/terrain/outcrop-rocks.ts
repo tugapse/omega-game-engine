@@ -9,6 +9,7 @@ import { Smooth } from '../core/smooth';
 import { SeededRandom } from '../core/seeded-random';
 import { RockMesh } from './terrain-rock-mesh';
 import { PropEntries } from './prop-entries';
+import { PaintedKinds } from './painted-kinds';
 import { PlantChannels } from './plant-channels';
 
 /**
@@ -62,6 +63,8 @@ export interface OutcropRock {
   turn: number;
   width: number;
   height: number;
+  /** Which one was painted where its outcrop is (PaintedKinds), 0 for any. */
+  mark?: number;
 }
 
 /**
@@ -91,6 +94,9 @@ export interface OutcropArea {
 
 /** Outcrop entries that name no layers grow on any. */
 export const ANY_LAYER = [0, 1, 2, 3, 4, 5, 6, 7];
+
+/** Rocks with a size of their own: how close two may stand (a share of their radii), how far down a slope pulls one (on a wall more than half of it stands out) and how much of `sink` they take (shares of their height). */
+const APART = 0.5, MOST_SUNK = 0.4, SHALLOW = 0.25;
 
 /** Places groups of rocks on the ground. */
 export class OutcropRocks {
@@ -142,10 +148,10 @@ export class OutcropRocks {
         // Painted in (towards one in every place, whatever the slope, layers and density) or out (towards none) by hand.
         fit = PlantChannels.fit(Math.min(fit, 1) * o.density, c.plantsAtLocal(x - c.originX, z - c.originZ, ROCKS_CHANNEL));
         if (r0 >= fit) continue;
-        // Along the hillside: the outcrop's long side runs across the slope.
-        const across = Math.atan2(n[0], n[2]) + Math.PI / 2;
+        // Along the hillside: the outcrop's long side runs across the slope (an angle from x towards z).
+        const across = Math.atan2(-n[0], n[2]);
         const size = o.size[0] + (o.size[1] - o.size[0]) * Math.pow(random(), 1.6);
-        const rocks = 3 + Math.floor(random() * 5);
+        const rocks = 3 + Math.floor(random() * 5), mark = c.plantKindAtLocal(x - c.originX, z - c.originZ, ROCKS_CHANNEL);
         for (let k = 0; k < rocks; k++) {
           // The first rock the biggest, the others smaller around it, spread along the long side.
           const share = k === 0 ? 1 : 0.35 + random() * 0.45;
@@ -158,8 +164,8 @@ export class OutcropRocks {
           out.push({
             variant: Math.min(Math.floor(random() * variants), variants - 1),
             x: rx, y: gh - tall * (o.sink + random() * 0.1), z: rz,
-            turn: -across + (random() - 0.5) * 0.6,
-            width: w, height: tall,
+            turn: across + (random() - 0.5) * 0.6,
+            width: w, height: tall, mark,
           });
         }
       }
@@ -200,6 +206,13 @@ export class OutcropRocks {
     return out;
   }
 
+  /** The lowest ground under something `reach` wide, so that no side of it hangs in the air; at most `most` under `height`. */
+  private static seat(grid: TerrainGrid, x: number, z: number, reach: number, height: number, most: number): number {
+    let low = height;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) low = Math.min(low, grid.heightAt(x + dx * reach, z + dz * reach) ?? height);
+    return Math.max(low, height - most);
+  }
+
   /**
    * Gives each rock of an outcrop to a library entry, by how well its place
    * suits each (layers, heights, slope) times its weight; a rock no entry suits
@@ -215,7 +228,7 @@ export class OutcropRocks {
   static entryInstances(rocks: OutcropRock[], entries: TerrainPropEntry[], sets: (PropSet | null)[], ground: OutcropGround, layers: number[], sink: number): { builtin: OutcropRock[]; props: Map<string, Float32Array> } {
     const builtin: OutcropRock[] = [], lists = new Map<string, number[]>();
     const cover = new Float32Array(8), normal = vec3.create(), fits = new Float32Array(entries.length);
-    const fallback = layers.length ? layers : ANY_LAYER;
+    const fallback = layers.length ? layers : ANY_LAYER, placed: [number, number, number, number][] = [];
     for (const r of rocks) {
       const h = ground.grid.heightAt(r.x, r.z) ?? r.y;
       const n = ground.grid.normalAt(r.x, r.z, normal as any);
@@ -223,17 +236,27 @@ export class OutcropRocks {
       ground.cover(r.x, r.z, cover);
       entries.forEach((e, k) => { fits[k] = PropEntries.fit(e, cover, fallback, h, slope); });
       const hash = ((Math.sin(r.x * 12.9898 + r.z * 78.233) * 43758.5453) % 1 + 1) % 1;
-      const k = PropEntries.pick(fits, entries, hash);
+      const only = PaintedKinds.chosen(r.mark ?? 0, entries);
+      const k = only >= 0 ? only : PropEntries.pick(fits, entries, hash);
       if (k < 0) continue;
       const set = sets[k];
       if (entries[k].asset.startsWith(BUILTIN_PROP)) { builtin.push(r); continue; }
       if (!set?.lods.length) continue;
-      const f = set.header.footprint, [lo, hi] = entries[k].size;
-      const s = (r.width / Math.max(f.radius, 0.01)) * (lo + (hi - lo) * ((hash * 7.13) % 1));
+      const f = set.header.footprint, { metres } = set.header, [lo, hi] = entries[k].size, size = lo + (hi - lo) * ((hash * 7.13) % 1);
+      const s = (metres ? PropEntries.unit(set, metres, 'height') : r.width / Math.max(f.radius, 0.01)) * size;
+      let y = h - s * f.height * sink;
+      if (metres) {
+        // As big as they are, whatever the outcrop: the ones that would stand inside another are left out.
+        const reach = s * f.radius;
+        // On a wall they stand one over another: how far apart they are counts their height too.
+        if (placed.some(([x, ground, z, other]) => Math.hypot(r.x - x, h - ground, r.z - z) < (reach + other) * APART)) continue;
+        placed.push([r.x, h, r.z, reach]);
+        y = OutcropRocks.seat(ground.grid, r.x, r.z, reach * 0.6, h, s * f.height * MOST_SUNK) - s * (f.sink + f.height * sink * SHALLOW);
+      }
       const key = `${k}:${r.variant % set.lods.length}`;
       let list = lists.get(key);
       if (!list) lists.set(key, (list = []));
-      list.push(r.x, h - s * f.height * sink, r.z, r.turn, s, s, 0.5, 0);
+      list.push(r.x, y, r.z, r.turn, s, s, 0.5, 0);
     }
     const props = new Map<string, Float32Array>();
     for (const [key, list] of lists) props.set(key, new Float32Array(list));

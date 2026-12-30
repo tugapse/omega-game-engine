@@ -1,16 +1,11 @@
-import { CloudShadows } from '../../sky/cloud-shadow-map';
-import { FOG_SKY_UNITS, FogSkies } from '../../sky/fog-sky';
 import { vec3 } from 'gl-matrix';
 import { SceneFog } from '../../core';
-import { Camera } from '../../entities';
 import { GLPrimitiveType, ShaderUniformsEnum } from '../../enums';
-import { LitShader } from '../../shaders';
 import { RendererBehaviour } from './renderer-behaviour';
-import { SHADOW_ATLAS_UNIT } from '../../core/render/pass/shadow-atlas-pass';
+import { SceneUniforms } from '../../core/render/scene-uniforms';
 import { Resources } from '../../core/resources/resources';
 import { JsonSerializedData } from '../../interfaces/json-serialized-data';
 import { Culling } from '../../core/render/culling';
-import { ActiveProbes } from '../../reflections/active-probes';
 import { ModelPartUri } from '../../core/model/model-part-uri';
 import { defineInspector } from '../../core/inspector/inspector-spec';
 import { Mesh, MeshData } from '../../core/mesh';
@@ -95,69 +90,22 @@ export class MeshRendererBehaviour extends RendererBehaviour {
    */
   override draw(): void {
     // A mesh from a model file may still be loading.
-    if (!this.mesh?.meshData || !this.shader?._shaderProgram) {
-      return;
+    const shader = this.mesh?.meshData ? this.readyShader() : null;
+    if (!shader) return;
+    shader.hold();
+    try {
+      this.getWorldMatrixLocations();
+      SceneUniforms.send(this._gl, shader, this);
+      this.setShaderVariables();
+      super.draw();
+    } finally {
+      shader.letGo();
     }
-    this.shader.use();
-
-    if (this.shader instanceof LitShader) {
-      this.shader.setInt('u_receiveShadows', this.receiveShadows ? 1 : 0);
-      this.shader.setInt('u_shadowAtlasMap', SHADOW_ATLAS_UNIT);
-      const clouds = CloudShadows.of(this.fog);
-      this.shader.setVec4('u_cloudShadow', clouds?.place ?? [0, 0, 0, 0]);
-      if (clouds) this.shader.setVec3('u_cloudShadowSun', clouds.sun);
-      ActiveProbes.bind(this._gl, this.shader, ActiveProbes.any ? this.reflectionPoint() : null);
-    }
-    this.getWorldMatrixLocations();
-
-    const viewMatrix = Camera.mainCamera.viewMatrix;
-    this.shader.setMat4(ShaderUniformsEnum.U_VIEW_MATRIX, viewMatrix);
-
-    this.shader.setInt(
-      ShaderUniformsEnum.U_FOG_ENABLED,
-      this.fog.enabled ? 1 : 0,
-    );
-    // Always, as every sampler of another kind needs its own unit.
-    this.shader.setInt('u_fogSky', this.readsScene ? FOG_SKY_UNITS.sceneReaders : FOG_SKY_UNITS.common);
-    if (this.fog.enabled) {
-      const sky = FogSkies.of(this.fog);
-      this.shader.setVec4('u_fogSun', sky ? [sky.sun[0], sky.sun[1], sky.sun[2], 1] : [0, 1, 0, 0]);
-      if (sky) {
-        this.shader.setVec3('u_fogAirTint', sky.tint);
-        this.shader.setVec3('u_fogNight', sky.night);
-      }
-      this.shader.setVec3(
-        ShaderUniformsEnum.U_FOG_COLOR,
-        this.fog.color.toVec3(),
-      );
-      this.shader.setFloat(ShaderUniformsEnum.U_FOG_DENSITY, this.fog.density);
-      this.shader.setFloat(
-        ShaderUniformsEnum.U_FOG_DISTANCE,
-        this.fog.distance,
-      );
-      this.shader.setInt(ShaderUniformsEnum.U_FOG_TYPE, this.fog.fogType);
-      this.shader.setFloat(
-        ShaderUniformsEnum.U_FOG_HEIGHT_FALLOFF,
-        this.fog.heightFalloff,
-      );
-      this.shader.setFloat(
-        ShaderUniformsEnum.U_FOG_BASE_HEIGHT,
-        this.fog.baseHeight,
-      );
-    }
-
-    this.setShaderVariables();
-    super.draw();
   }
 
   /** The point whose reflection probe it uses: the middle of its mesh. */
-  protected reflectionPoint(): vec3 {
+  public reflectionPoint(): vec3 {
     return this.worldBounds(middle) ? middle.center : this.transform.worldPosition;
-  }
-
-  /** Lit materials that reflect. */
-  override get reflectsSky(): boolean {
-    return this.shader instanceof LitShader && this.shader.material?.reflection > 0;
   }
 
   /**
@@ -167,12 +115,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
   protected override initializeShader(): void {
     super.initializeShader();
     if (!this.shader) return;
-    if (!this.mesh.meshData?.sharesBuffers) {
-      this.shader.buffers.normal = this._gl.createBuffer();
-      this.shader.buffers.tangent = this._gl.createBuffer();
-      this.shader.buffers.bitangent = this._gl.createBuffer();
-    }
-    if (this.mesh.meshData) this.shader.initBuffers(this._gl, this.mesh.meshData, this.drawPrimitiveType);
+    if (this.mesh.meshData) this.gpuMesh.fill(this.mesh.meshData, this.drawPrimitiveType);
     else if (this.meshUri) this._meshLoading = this.loadMesh().catch((error) => console.error(`MeshRenderer: cannot load ${this.meshUri}`, error));
   }
 
@@ -199,7 +142,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     // Another object: one read from a model file may be shared.
     this.mesh = new Mesh();
     this.mesh.meshData = meshData;
-    if (this.shader && this._initialized) this.shader.initBuffers(this._gl, meshData, this.drawPrimitiveType);
+    if (this.shader && this._initialized) this.gpuMesh.fill(meshData, this.drawPrimitiveType);
   }
 
   /**
@@ -215,7 +158,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     if (!meshData) throw new Error(`${this.meshUri}: the model has no mesh ${part.index}`);
     this.mesh.meshData = meshData;
     // Before it starts, initialising fills the buffers.
-    if (this.shader && this._initialized) this.shader.initBuffers(this._gl, meshData, this.drawPrimitiveType);
+    if (this.shader && this._initialized) this.gpuMesh.fill(meshData, this.drawPrimitiveType);
   }
 
   /**
@@ -242,7 +185,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
    * This is typically used by non-Lit shaders.
    */
   protected getWorldMatrixLocations(): void {
-    if (!this.shader?._shaderProgram) return;
+    if (!this.shader?.shaderProgram) return;
     const state = this.shader.programState;
     this._worldMatrixUniformLocation = state.uniform(ShaderUniformsEnum.U_WORLD_MATRIX);
     this._worldInverseTransposeMatrixUniformLocation = state.uniform(ShaderUniformsEnum.U_WORLD_INVERSE_TRANSPOSE_MATRIX);

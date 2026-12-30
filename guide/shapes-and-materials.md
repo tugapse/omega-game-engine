@@ -66,11 +66,14 @@ wall.getBehaviour(MeshRendererBehaviour)!.shader = new LitShader(gl, brick);
 | `color` | Tints the texture. Below 1, the alpha lets things show through |
 | `roughness` | 0 is polished, 1 is chalk |
 | `specularStrength` | How strong the shine of the lights is |
+| `emissiveColor`, `emissiveStrength` | The light it gives of itself, seen in the dark. Over 1 it glows, with bloom. It lights nothing else: put a light beside it |
 | `reflection` and `metallic` | It mirrors [the sky or the room](sky-water-and-reflections.md); metals tint what they mirror |
 | `alphaCutoff` | Throws away the clear parts of the texture: leaves, fences, hair |
 | `normalTex`, `roughnessTex`, `aoTex`, `specularTex`, `emissiveTex` | Detail that is not in the shape |
 
 Change a field whenever you like: the next frame shows it. A material used by several entities changes in all of them.
+
+A shader can be shared too, by renderers of any kind: a plain mesh, an animated character and a field of instances may all draw with the same `LitShader`. Each keeps its own mesh, and asks the shader for what it needs.
 
 ## Many of the same
 
@@ -138,7 +141,7 @@ An effect such as a hologram is the same mesh drawn a few times: its depth first
 | :--- | :--- |
 | `drawPrimitiveType` | `TRIANGLES`, or `LINES` and `POINTS` for a mesh whose indices are pairs or single corners. Set it before the renderer starts |
 | `writeColor` | Off, it is not seen but still hides what is behind it |
-| `writeToDephBuffer` | Off, it does not hide what is behind it, as light should not |
+| `writeToDepthBuffer` | Off, it does not hide what is behind it, as light should not |
 | `depthOffsetFactor`, `depthOffsetUnits` | Push its faces back a little, so that lines on them do not flicker |
 | `sortOrder` | Among transparent layers, the lower is drawn first |
 

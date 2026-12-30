@@ -10,6 +10,7 @@ import { Resources } from '../core/resources/resources';
 import { ModelData, ModelImage, ModelMaterial } from '../core/model/model-data';
 import { SceneEntity } from '../entities/entity';
 import type { Scene } from '../entities/scene';
+import { Texture } from '../textures/texture';
 import { AlphaCutout } from '../textures/alpha-cutout';
 import { LitMaterial } from '../materials/lit-material';
 import { LitShader } from '../shaders/lit-shader';
@@ -258,17 +259,22 @@ export class ModelInstantiator {
     material.name = source?.name ?? 'Material';
     const c = source?.color ?? [1, 1, 1, 1];
     material.color = new Color(c[0], c[1], c[2], c[3]);
+    const wrapped = (texture: Texture, { wrap }: ModelImage) => {
+      if (wrap && texture.wrapS !== wrap[0]) texture.setWrapS(wrap[0]);
+      if (wrap && texture.wrapT !== wrap[1]) texture.setWrapT(wrap[1]);
+      return texture;
+    };
     const image = async (index: number | undefined) => {
       const img = index === undefined ? undefined : model.images[index];
       if (!img) return undefined;
-      if (img.data) return resources.getTexture(ModelPartUri.of(modelUri, 'image', index!));
+      if (img.data) return wrapped(await resources.getTexture(ModelPartUri.of(modelUri, 'image', index!)), img);
       const uri = img.path ? resolveImage?.(img.path, img) : undefined;
       if (!uri) {
         if (img.path) missing.push(img.path);
         console.warn(`instantiateModel: texture "${img.path}" not found next to ${modelUri}.`);
         return undefined;
       }
-      return resources.getTexture(uri);
+      return wrapped(await resources.getTexture(uri), img);
     };
     const albedo = await image(source?.albedo);
     material.mainTex = albedo ?? (await resources.getTexture(BuiltinTextures.white));
@@ -292,9 +298,18 @@ export class ModelInstantiator {
     if (ao) material.aoTex = ao;
     const emissive = await image(source?.emissive);
     if (emissive) material.emissiveTex = emissive;
+    ModelInstantiator.ownLight(material, source?.emissiveFactor, !!emissive);
     material.roughness = source?.roughness ?? 0.6;
     material.metallic = source?.metallic ?? 0;
     return material;
   }
-}
 
+  /** A file's own light is linear and can be over 1: here it is a colour and how strong it is. */
+  private static ownLight(material: LitMaterial, factor: [number, number, number] | undefined, mapped: boolean): void {
+    const most = Math.max(...(factor ?? [0]));
+    if (!factor || most <= 0) return;
+    material.emissiveStrength = most;
+    // With a map its colours are the map's.
+    if (!mapped) material.emissiveColor = new Color(...(factor.map((c) => (c / most) ** (1 / 2.2)) as [number, number, number]), 1);
+  }
+}

@@ -1,8 +1,22 @@
 import { vec3 } from 'gl-matrix';
-import { INSTANCE_FLOATS, InstanceSource, Instancing } from '../../core/render/instancing';
+import { COMPACT_INSTANCES, InstanceLayout, InstanceSource, Instancing } from '../../core/render/instancing';
 import { Sphere, Culling } from '../../core/render/culling';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
 import { defineInspector } from '../../core/inspector/inspector-spec';
+import { ShaderVariant } from '../../shaders/shader-variant';
+
+/** What instances may ask of a shader, in the order of `variant`. */
+const PARTS = ['INSTANCED', 'WIND', 'GRASS', 'PROP', 'PROP_NORMAL', 'ALPHA_CUT', 'IMPOSTOR', 'FADE', 'ROUND_LIGHT', 'GRASS_BLADES'] as const;
+
+/** Grass made of blades (`GrassBlades`), with `tipShade` and `tipColor`; its instances are `BLADE_INSTANCES`. */
+export interface BladesLook {
+  /** Instances nearer than the first or further than the second (m) are not drawn. */
+  range: [number, number];
+  /** Where they start to shrink and where they are gone (m). */
+  edge: [number, number];
+  /** How many of the blades are dry (0 to 1). */
+  dry: number;
+}
 
 /**
  * A mesh drawn many times in one call: each instance has a place, a turn
@@ -61,6 +75,12 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    * cover each other. Set before initialising.
    */
   fade: { start: number; end: number; into: boolean } | null = null;
+  /** How its instances are laid out: the renderers with numbers of their own add them after the usual ones. */
+  protected get layout(): InstanceLayout {
+    return COMPACT_INSTANCES;
+  }
+  /** The mesh is blades of grass, on the slope and in the colour of their ground. Set before initialising. */
+  blades: BladesLook | null = null;
   /** How many instances to draw (all when null). */
   drawCount: number | null = null;
 
@@ -78,7 +98,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    */
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
-    this._serializationIgnoreKeys.push('data', 'buffer', 'uploaded', 'localBounds');
+    this._serializationIgnoreKeys.push('data', 'buffer', 'uploaded', 'localBounds', 'parts', 'instancedVariant');
   }
 
   /**
@@ -87,9 +107,9 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    * @param count The number of instances to process (defaults to calculated count).
    * @param bounds Around them, in the renderer's space, when known already.
    */
-  setInstances(data: Float32Array, count = Math.floor(data.length / INSTANCE_FLOATS), bounds?: Sphere): void {
+  setInstances(data: Float32Array, count = Math.floor(data.length / this.layout.floats), bounds?: Sphere): void {
     this.data = data;
-    this.total = Math.min(count, Math.floor(data.length / INSTANCE_FLOATS));
+    this.total = Math.min(count, Math.floor(data.length / this.layout.floats));
     this.version++;
     if (bounds) {
       vec3.copy(this.localBounds.center, bounds.center);
@@ -135,7 +155,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    */
   override get instancing(): InstanceSource | null {
     const buffer = this.upload();
-    return buffer ? { buffer, count: this.instancesDrawn } : null;
+    return buffer ? { buffer, count: this.instancesDrawn, layout: this.layout } : null;
   }
 
   /** Its own cutoff, or its material's. */
@@ -155,40 +175,40 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     return true;
   }
 
-  /**
-   * Initializes shader defines based on the behaviour's properties (wind, tipShade).
-   */
-  protected override initializeShader(): void {
-    if (this.shader) {
-      const add = (d: string) => { if (!this.shader!.defines.includes(d)) this.shader!.defines.push(d); };
-      add('INSTANCED');
-      if (this.wind) add('WIND');
-      if (this.tipShade > 0) add('GRASS');
-      if (this.prop) add('PROP');
-      if (this.prop && this.propNormalMap) add('PROP_NORMAL');
-      if (this.alphaThreshold > 0) add('ALPHA_CUT');
-      if (this.impostor) add('IMPOSTOR');
-      if (this.fade) add('FADE');
-      if (this.roundLight) add('ROUND_LIGHT');
+  /** The parts of its shader it uses now. */
+  override get variant(): ShaderVariant {
+    const on = [true, !!this.wind, this.tipShade > 0, this.prop, this.prop && this.propNormalMap, this.alphaThreshold > 0, this.impostor, !!this.fade, !!this.roundLight, !!this.blades];
+    let parts = 0;
+    for (let i = 0; i < on.length; i++) if (on[i]) parts |= 1 << i;
+    // Asked for on every draw: put together only when it changes.
+    if (parts !== this.parts) {
+      this.parts = parts;
+      this.instancedVariant = ShaderVariant.of(...PARTS.filter((_, i) => on[i]));
     }
-    super.initializeShader();
+    return this.instancedVariant;
   }
+  private parts = 0;
+  private instancedVariant = ShaderVariant.plain;
 
   /**
    * Issues the draw call for the instanced mesh.
    */
   protected override issueDraw(): void {
-    const shader = this.shader, count = this.instancesDrawn, buffer = this.upload(), program = shader?._shaderProgram;
+    const shader = this.shader, count = this.instancesDrawn, buffer = this.upload(), program = shader?.shaderProgram;
     if (!shader || !count || !buffer || !program) return;
     if (this.wind) shader.setVec4('u_wind', this.wind);
     if (this.roundLight) shader.setVec3('u_round', [this.roundLight.center, this.roundLight.radius, this.roundLight.height]);
     if (this.fade) shader.setVec3('u_fade', [this.fade.start, this.fade.end, this.fade.into ? 1 : 0]);
+    if (this.blades) {
+      shader.setVec4('u_bladeRange', [...this.blades.range, ...this.blades.edge]);
+      shader.setFloat('u_bladeDry', this.blades.dry);
+    }
     if (this.tipShade > 0) {
       shader.setFloat('u_tipShade', this.tipShade);
       shader.setVec4('u_tipColor', this.tipColor ?? [0, 0, 0, 0]);
     }
     // The instances are in the vertex array the renderer bound.
-    this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, shader.indexType, 0, count);
+    this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, this.gpuMesh.indexType, 0, count);
   }
 
   /**
@@ -210,7 +230,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     if (!this.buffer) this.buffer = gl.createBuffer();
     if (this.uploaded !== this.version) {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, this.total * INSTANCE_FLOATS) as Float32Array<ArrayBuffer>, gl.DYNAMIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, this.total * this.layout.floats) as Float32Array<ArrayBuffer>, gl.DYNAMIC_DRAW);
       this.uploaded = this.version;
     }
     return this.buffer;

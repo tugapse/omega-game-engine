@@ -71,7 +71,7 @@ export class SpriteShapeBehaviour extends MeshRendererBehaviour {
     super(gl);
     this.renderLayer = RenderLayer.TRANSPARENT;
     this.enableCullFace = false;
-    this.writeToDephBuffer = false;
+    this.writeToDepthBuffer = false;
     this.castShadows = false;
     this.receiveShadows = false;
     this.inReflections = false;
@@ -204,13 +204,9 @@ export class SpriteShapeBehaviour extends MeshRendererBehaviour {
   private rebuildMesh(key: string): void {
     this.builtKey = key;
     this.mesh.meshData = this.buildMesh();
-    if (!this._initialized || !this.shader?._shaderProgram) return;
-    const old = this.shader.buffers;
-    for (const name of ['position', 'normal', 'uv', 'tangent', 'bitangent', 'indices'] as const) {
-      const buffer = old[name];
-      if (buffer) this._gl.deleteBuffer(buffer);
-    }
-    if (this.mesh.meshData.indices.length) this.shader.initBuffers(this._gl, this.mesh.meshData);
+    if (!this._initialized) return;
+    if (this.mesh.meshData.indices.length) this.gpuMesh.fill(this.mesh.meshData);
+    else this.gpuMesh.destroy();
   }
 
   /** Colliders of the running game only: they are not behaviours of the entity, so they are never saved. */

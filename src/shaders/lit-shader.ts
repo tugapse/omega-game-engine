@@ -74,6 +74,11 @@ export class LitShader extends Shader {
     return this.constructor === LitShader && this.fragUri === ShaderSources.frag.default_lit && this.vertexUri === ShaderSources.vertex.default;
   }
 
+  /** While its material reflects. */
+  public override get reflectsSky(): boolean {
+    return this.material?.reflection > 0;
+  }
+
   /** Its own fragment stage can; shaders made from it with another one (water, graphs, sprites) cannot. */
   public override get cutsAlpha(): boolean {
     return this.fragUri === ShaderSources.frag.default_lit;
@@ -100,6 +105,9 @@ export class LitShader extends Shader {
 
     this.setFloat('u_reflection', this.material.reflection);
     this.setFloat('u_metallic', this.material.metallic);
+    const { emissiveColor: own, emissiveStrength: strength } = this.material;
+    this.setVec3('u_emissiveColor', [own.r ** 2.2 * strength, own.g ** 2.2 * strength, own.b ** 2.2 * strength]);
+    this.setFloat('u_emissiveStrength', strength);
     this.setInt('u_metallicRoughnessPacked', this.hasPackedMetallicRoughness() ? 1 : 0);
     // Always: cubemaps and plain textures must not share a unit, used or not.
     this.setInt('u_skyMap', REFLECTION_UNITS.sky);
@@ -208,20 +216,6 @@ export class LitShader extends Shader {
     if (jsonObject['material']) await this.material.fromJson(jsonObject['material']);
     // Older files have the extra maps beside the material.
     await this.material.extraMapsFromJson(jsonObject);
-  }
-
-  /**
-   * @method destroy
-   * @description Destroys the shader and releases all associated texture resources.
-   */
-  public override destroy(): void {
-    super.destroy();
-    if (this.material.mainTex) this.material.mainTex.destroy();
-    if (this.material.normalTex) this.material.normalTex.destroy(); 
-    if (this.material.specularTex) this.material.specularTex.destroy();
-    if (this.material.roughnessTex) this.material.roughnessTex.destroy();
-    if (this.material.aoTex) this.material.aoTex.destroy();
-    if (this.material.emissiveTex) this.material.emissiveTex.destroy();
   }
 }
 

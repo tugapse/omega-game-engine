@@ -11,6 +11,7 @@ import { vec3 } from 'gl-matrix';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
 import { MeshData } from '../core/mesh';
 import { Sphere } from '../core/render/culling';
+import { MeshUpload } from '../core/render/mesh-upload';
 import { EngineQuality } from '../core/render/engine-quality';
 import { Camera } from '../entities/camera';
 import { TerrainChunkData, TerrainGrid } from './terrain-data';
@@ -42,6 +43,8 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
   private positions: Float32Array;
   private normals: Float32Array;
   private uvs: Float32Array;
+  /** Its mesh's buffers: the indices change with the level of detail. */
+  private buffers = MeshUpload.none();
   private lodBuffers: (WebGLBuffer | null)[] = [];
   private lodCounts: number[] = [];
   private builtVersion = -1;
@@ -93,21 +96,17 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
   protected override initializeShader(): void {
     if (!this.shader) return;
     const gl = this._gl;
-    void this.shader.initialize();
-    const b = this.shader.buffers;
-    b.position = gl.createBuffer();
-    b.normal = gl.createBuffer();
-    b.uv = gl.createBuffer();
-    b.tangent = null;
-    b.bitangent = null;
-    this.lodBuffers = [];
-    this.lodCounts = [];
+    void this.shader.initialize(this.variant);
+    this.dropLods();
     for (let l = 0; l < TERRAIN_LODS; l++) this.lodBuffers.push(gl.createBuffer());
-    this.shader.indexType = gl.UNSIGNED_INT;
+    this.buffers = {
+      ...MeshUpload.none(), position: gl.createBuffer(), normal: gl.createBuffer(), uv: gl.createBuffer(),
+      indices: this.lodBuffers[this.lod] ?? null, indexType: gl.UNSIGNED_INT,
+    };
+    this.gpuMesh.use(this.buffers);
     this.builtVersion = -1;
     this.builtHoles = -1;
     this.refresh();
-    b.indices = this.lodBuffers[this.lod] ?? null;
   }
 
   /**
@@ -139,7 +138,7 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     if (!force && this.builtVersion === this.chunk.heightVersion) return;
     const gl = this._gl;
     ChunkMesh.fillVertices(this.grid, this.chunk, this.skirtDepth, this.positions, this.normals, this.uvs);
-    const b = this.shader.buffers;
+    const b = this.buffers;
     const upload = (buf: WebGLBuffer | null, data: Float32Array) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
@@ -171,7 +170,7 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
       this.lod = lod;
       this.version++;
     }
-    this.shader.buffers.indices = this.lodBuffers[this.lod] ?? null;
+    this.buffers.indices = this.lodBuffers[this.lod] ?? null;
   }
 
   /**
@@ -217,13 +216,15 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
    * @description Cleans up all associated WebGL buffers and resources when the renderer is destroyed.
    */
   override destroy(): void {
+    this.dropLods();
     super.destroy();
+  }
+
+  /** Frees the index buffers of every level of detail (the mesh frees only those it has). */
+  private dropLods(): void {
+    this.buffers.indices = null;
     for (const b of this.lodBuffers) if (b) this._gl.deleteBuffer(b);
-    if (this.shader) {
-      const b = this.shader.buffers;
-      for (const buf of [b.position, b.normal, b.uv]) if (buf) this._gl.deleteBuffer(buf);
-      b.position = b.normal = b.uv = b.indices = null;
-    }
     this.lodBuffers = [];
+    this.lodCounts = [];
   }
 }

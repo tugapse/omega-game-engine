@@ -2,6 +2,7 @@ import { ResourceManager, ResourceManagerStats } from './resource-manager';
 import { DefaultResourceLoader, ResourceLoader, UriResolver } from './resource-loader';
 import { Texture } from '../../textures/texture';
 import { CubemapVersions } from '../../textures/cubemap-versions';
+import { PropVersions } from '../../props/prop-versions';
 import { BuiltinTextureUrls } from './builtin-textures';
 
 /**
@@ -105,6 +106,16 @@ export abstract class Resources {
   static async reloadCubemap(uri: string): Promise<void> {
     await Promise.all([...Resources.managers.values()].map((manager) => manager.cubemaps.peek(uri)?.load()));
     CubemapVersions.changed(uri);
+  }
+
+  /**
+   * Reads a baked prop's file again after it changed: the terrains and entities that draw it show the new one.
+   * What was loaded is not freed: it may still be drawn until the new one is there.
+   * @param uri The .prop.bin's URI.
+   */
+  static reloadProp(uri: string): void {
+    for (const manager of Resources.managers.values()) manager.props.remove(uri);
+    PropVersions.changed(uri);
   }
 
   /**

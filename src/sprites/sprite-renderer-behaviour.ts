@@ -59,7 +59,7 @@ export class SpriteRendererBehaviour extends MeshRendererBehaviour {
     super(gl);
     this.renderLayer = RenderLayer.TRANSPARENT;
     this.enableCullFace = false;
-    this.writeToDephBuffer = false;
+    this.writeToDepthBuffer = false;
     this.castShadows = false;
     this.receiveShadows = false;
     this.inReflections = false;
@@ -150,13 +150,8 @@ export class SpriteRendererBehaviour extends MeshRendererBehaviour {
   private rebuildMesh(width: number, height: number, key: string): void {
     this.meshKey = key;
     this.mesh.meshData = new SpriteMesh(width, height, this.pivot);
-    if (!this._initialized || !this.shader?._shaderProgram) return;
-    const old = this.shader.buffers;
-    for (const name of ['position', 'normal', 'uv', 'tangent', 'bitangent', 'indices'] as const) {
-      const buffer = old[name];
-      if (buffer) this._gl.deleteBuffer(buffer);
-    }
-    this.shader.initBuffers(this._gl, this.mesh.meshData);
+    if (!this._initialized) return;
+    this.gpuMesh.fill(this.mesh.meshData);
   }
 
   override toJsonObject(): JsonSerializedData {

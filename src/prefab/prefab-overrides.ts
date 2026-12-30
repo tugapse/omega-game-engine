@@ -1,3 +1,4 @@
+import { SavedNames } from '../core/saved-names';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 
 /**
@@ -103,7 +104,7 @@ export class PrefabOverrides {
           result.removedBehaviours.push({ target, id: pbid });
           continue;
         }
-        PrefabOverrides.diffObject(bb, ib, ['behaviours', pbid], BEHAVIOUR_SKIP, changes);
+        PrefabOverrides.diffObject(SavedNames.update(bb), ib, ['behaviours', pbid], BEHAVIOUR_SKIP, changes);
       }
       for (const ib of instBehaviours) {
         if (!baseBehaviourIds.has(PrefabOverrides.idOf(ib))) result.addedBehaviours.push({ target, behaviour: JSON.parse(JSON.stringify(ib)) });
@@ -115,6 +116,18 @@ export class PrefabOverrides {
       if (!prefabIds.has(PrefabOverrides.idOf(inst)!)) result.added.push(JSON.parse(JSON.stringify(inst)));
     }
     return result;
+  }
+
+  /** A set with the names fields have now, whenever it was saved. */
+  static current(set: PrefabOverrideSet): PrefabOverrideSet {
+    const entity = (json: JsonSerializedData) => (Array.isArray(json['behaviours']) ? { ...json, behaviours: json['behaviours'].map(SavedNames.update) } : json);
+    const path = (at: string[]) => (at[0] === 'behaviours' && at.length > 2 ? [at[0], at[1], SavedNames.current(at[2]), ...at.slice(3)] : at);
+    return {
+      ...set,
+      changes: (set.changes ?? []).map((c) => ({ ...c, path: path(c.path) })),
+      added: (set.added ?? []).map(entity),
+      addedBehaviours: (set.addedBehaviours ?? []).map((a) => ({ ...a, behaviour: SavedNames.update(a.behaviour) })),
+    };
   }
 
   /**
@@ -130,9 +143,12 @@ export class PrefabOverrides {
     mapId: (prefabId: string) => string,
   ): JsonSerializedData[] {
     if (!overrides) return objects;
+    overrides = PrefabOverrides.current(overrides);
     const removed = new Set(overrides.removed.map(mapId));
     let out = objects.filter((o) => !removed.has(PrefabOverrides.idOf(o)!)).map((o) => JSON.parse(JSON.stringify(o)));
     const byId = new Map(out.map((o) => [PrefabOverrides.idOf(o)!, o]));
+    // The prefab and the changes may have been saved at different times.
+    for (const o of out) if (Array.isArray(o['behaviours'])) o['behaviours'] = o['behaviours'].map(SavedNames.update);
 
     for (const rb of overrides.removedBehaviours) {
       const entity = byId.get(mapId(rb.target));

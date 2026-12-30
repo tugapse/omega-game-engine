@@ -161,7 +161,7 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     const mesh = WaterMesh.of(WaterMesh.divisionsFor(this.size, WaterWaves.shortest(this.waveLength)));
     if (mesh === this.mesh.meshData) return;
     this.mesh.meshData = mesh;
-    this.shader?.initBuffers(this._gl, mesh);
+    this.gpuMesh.fill(mesh);
   }
 
   /** The flat sheet's bounds, and room for its waves. */
@@ -177,7 +177,7 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
    * The point of the sheet nearest the camera: one sheet can be the water of
    * many places, each with its own probe.
    */
-  protected override reflectionPoint(): vec3 {
+  public override reflectionPoint(): vec3 {
     const matrix = this.transform.modelMatrix, toSheet = mat4.invert(inverse, matrix);
     if (!toSheet) return this.transform.worldPosition;
     const [x, , z] = vec3.transformMat4(point, Camera.mainCamera.transform.worldPosition, toSheet);

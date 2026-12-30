@@ -6,6 +6,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import { vec3 } from 'gl-matrix';
+import { TerrainMasks } from '../src/terrain/terrain-masks';
 import {
   SceneEntity,
   TerrainBehaviour,
@@ -148,6 +149,17 @@ describe('TerrainBehaviour plants and relief', () => {
     expect(back.grid.get(0, 0)!.plants![1]).toBe(PLANTS_NEUTRAL);
   });
 
+  it('saves which ones were painted, and clears them with their channel', () => {
+    const t = terrain();
+    t.paintPlantsAt('trees', vec3.fromValues(20, 5, 20), brush, 1, 'draw', 7);
+    t.paintPlantsAt('grass', vec3.fromValues(20, 5, 20), brush, 1, 'draw');
+    const back = terrain();
+    back.loadChunks(JSON.parse(JSON.stringify(t.saveChunks())));
+    expect([0, 1].map((k) => back.grid.plantKindAt(20, 20, k))).toEqual([7, 0]);
+    back.clearPlants('trees');
+    expect(back.saveChunks()[0].plantKinds).toBeUndefined();
+  });
+
   it('paints stones and rocks on channels of their own, and loads the older two-channel masks', () => {
     const t = terrain();
     t.paintPlantsAt('rocks', vec3.fromValues(20, 5, 20), brush, 1, 'draw');
@@ -161,7 +173,7 @@ describe('TerrainBehaviour plants and relief', () => {
     t.paintPlantsAt('trees', vec3.fromValues(20, 5, 20), brush, 1, 'draw');
     const saved = t.saveChunks();
     // As 6.8 saved it: trees and grass only.
-    const wide = Uint8Array.from(atob(saved[0].plants!), (ch) => ch.charCodeAt(0));
+    const wide = TerrainMasks.fromText(saved[0].plants!);
     const old = new Uint8Array(wide.length / 2);
     for (let i = 0; i < wide.length / 4; i++) { old[i * 2] = wide[i * 4]; old[i * 2 + 1] = wide[i * 4 + 1]; }
     saved[0].plants = btoa(String.fromCharCode(...old));

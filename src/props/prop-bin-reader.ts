@@ -10,7 +10,7 @@
  *   12 header           UTF-8 JSON, padded with spaces to a multiple of 4
  *   …  vertex block     Float32, interleaved: pos3 normal3 uv2 extra4 (12 floats)
  *   …  index block      Uint16 when every mesh fits, otherwise Uint32
- *   …  textures         PNG bytes (uv v = 0 is the image's first row: do not flip it on upload)
+ *   …  textures         bytes of images, PNG or WebP (uv v = 0 is the image's first row: do not flip it on upload)
  *
  * Every offset in the header is in bytes from the start of the file and a
  * multiple of 4, so the blocks are read as views without copies.
@@ -45,13 +45,23 @@ export interface PropBinTexture {
 export interface PropBinHeader {
   category: 'tree' | 'grass' | 'stone' | 'rock';
   footprint: { height: number; radius: number; trunk: number; sink: number };
-  collision: { kind: 'none' | 'trunk' | 'sphere'; radius: number; minSize: number };
+  /** `hull`: the convex hull of the simplest mesh. */
+  collision: { kind: 'none' | 'trunk' | 'sphere' | 'hull'; radius: number; minSize: number };
   wind: 'none' | 'grass' | 'tree';
   shadows: boolean;
   /** Draw both sides of every triangle (blades, leaves). */
   doubleSided: boolean;
   /** Texels with alpha below this are not drawn (leaf cards); 0 (or absent): opaque. */
   alphaCutoff?: number;
+  /** The uvs go past the top and bottom of the textures, which repeat there (bark up a tree); absent: they end at their edges. */
+  repeatsUp?: boolean;
+  /**
+   * Height in metres at size 1; absent: the terrain's own (`PROP_METRES`, the grass's `height`, the size of
+   * the outcrop). Grass with it is drawn as the terrain's blades are: on the slope and in the colour of its ground.
+   */
+  metres?: number;
+  /** The average colour of grass (sRGB, 0 to 1), for the short grass around it. */
+  tint?: [number, number, number];
   /** Start distance (metres) of levels of detail 1… */
   lod: number[];
   variants: number;
@@ -76,7 +86,7 @@ export interface PropBin {
    * @returns Views, or null when the file has no such mesh.
    */
   mesh(variant: number, lod: number): { vertices: Float32Array; indices: Uint16Array | Uint32Array } | null;
-  /** The bytes of a texture (a PNG), or null. */
+  /** The bytes of a texture (an image file), or null. */
   texture(name: 'albedo' | 'normal'): Uint8Array | null;
 }
 

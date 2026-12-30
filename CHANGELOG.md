@@ -2,12 +2,75 @@
 
 ## Unreleased
 
+### Changed
+
+- Terrains are saved much smaller: what is painted on them (layers, plants and their kinds) is written without its repeats, 5.6 MB as 0.7 MB in a painted world of 16 chunks. Scenes saved before open as they did; engines before this one do not read the new ones.
+- **Breaking**: a mesh on the GPU belongs to its renderer (`RendererBehaviour.gpuMesh`, a `GpuMesh`), no longer to its shader. `Shader.buffers`, `indexType`, `initBuffers`, `bindBuffers`, `bindVertexArray`, `unbindVertexArray`, `sharedBuffersOf`, `drawBatch`, `bindSkinAttributes`, `setBuffer` and `setIndices` are gone: use `gpuMesh.buffers`, `fill`, `bind` and `unbind`. Renderers of the same kind can share a shader, each with its own mesh.
+- **Breaking**: one shader serves renderers of every kind. What depends on the renderer (`SKINNED`, `INSTANCED`, `ALPHA_CUT`, `WIND`…) is no longer added to `Shader.defines`: each renderer asks for its `variant` (a `ShaderVariant`), and the shader has a program for each one, compiled the first time it is asked for. `Shader.initialize(variant)`, `select(variant)`, `isReady(variant)`; `ShadowShader.begin` takes the variant first.
+- **Breaking**: `Shader._shaderProgram` is `shaderProgram`, to read only. A subclass gets ready in `prepare()` instead of overriding `initialize()`. `Shader.SHADER_FUNCTIONS`, `preFetchFunctionsGlsl` and `withDefines` are `ShaderCode.includes`, `prefetch` and `withDefines`.
+- **Breaking**: `TextBehaviour` and `UiCanvas` have no mesh, shader or drawing settings: they are `DrawableBehaviour`s, the new base of `RendererBehaviour` with what the pipeline asks of anything it draws. `TextBehaviour.box` is the rectangle a text takes.
+- **Breaking**: `drawPoint`, `drawLine`, `setRenderTarget`, `clearRenderTarget`, `startPass` and `endPass` left the renderers: `DrawTools` draws points and lines with a renderer's shader, and `OffscreenPass` draws into a texture.
+- **Breaking**: `enableDephTest`, `dephMode`, `writeToDephBuffer` and `DephFunction` are spelt `enableDepthTest`, `depthMode`, `writeToDepthBuffer` and `DepthFunction`. Scenes, prefabs and animations saved with the old names open as before.
+- Fog, cloud shadows, received shadows and reflection probes reach any shader that has their uniforms, not only those made from `LitShader` (`SceneUniforms`).
+- The wind, the darker foot, the fade and the other parts of an `InstancedMeshRendererBehaviour` may change after it started.
+
+- New grass (`TerrainGrassBehaviour`) starts with the Meadow kind and 8 tufts a square metre, and the grass presets have thin blades. Grass saved in scenes keeps its kinds, density and shape. `EngineQuality`'s grass densities went up to match.
+- The generated grounds are drawn as they are seen from above: blades of grass, stones one by one on gravel, clods and pebbles on dirt, broken beds on rock, ripples and grains on sand. Steep ground shows its relief too: the normal maps are seen from the sides, as the colours were.
+
+- Faster frames, most of all with a terrain:
+  - Grass blades of all the tiles in sight are drawn together, one draw for each mesh and look (`BladeBatches`), not one for each tile.
+  - A terrain blends the three strongest layers of each pixel and reads only those, not all eight.
+  - Soft shadows take 5 reads where they agree, well in the light or in the shade, and 16 only at the edges.
+  - Clouds with a volume are drawn over twice as many frames.
+  - The species of a terrain's trees are worked out only when they change, and clouds no longer ask the GPU for its state.
+  - Fog, cloud shadows and the view reach each program once in a view, not once for each thing drawn; a draw takes up its program once.
+  - `engine.render(background)` takes the background's colour. Without it each frame asks the GPU for that of `gl.clearColor` and waits: twice as many frames a second without the question on an RTX 4060.
+- Fog in the sky's colour: the glow of a low sun stays around it. It ran down the ground below the sun to the camera's feet, as on polished floor. Seen from above, the fog has one colour under the camera and no fan of them.
+- With FXAA, a picture smaller than the screen (`renderScale`, dynamic resolution) is sharpened as it is stretched.
+
 ### Added
 
+- Depth of terrain layers: `TerrainLayer.depth` (m) draws the ground near the camera with parallax, so cobbles and stones stand out and hide each other. Layers made with `TerrainLayers.make` start with the depth of their ground; saved ones stay flat until they are given one. `TerrainMaterial.parallax` and `EngineQuality.host.parallax` turn it off, as Low and Medium do.
+- Own light of lit materials: `emissiveColor` and `emissiveStrength`, for flames and lit windows. glTF files bring theirs (`emissiveFactor`, `KHR_materials_emissive_strength`).
+- Point and spot lights cost next to nothing where they do not reach.
+- Rocks and stones from props that tell their size (`PropBinHeader.metres`) are that big on a terrain, whatever the size of the outcrop: a boulder as tall as a person or a cliff. They sit on the lowest ground under them and do not stand inside each other. Props baked without it are sized as before.
+- Collision `hull` in a baked prop's header: the convex hull of its simplest mesh (`PropHull`). The rocks of outcrops collide near the camera (`TerrainOutcropsBehaviour.colliderReach`, 40 m).
+- Rocks are meshes at any distance, never crossed planes with pictures of them as trees are: on a wall those were seen from the side. `TerrainOutcropsBehaviour.impostors` is gone.
+- Two more generated grounds, `forest` (fallen leaves and needles) and `cobble`.
+- One tree, grass or rock can be painted by itself: `paintPlantsAt` takes the `mark` of an entry or of a kind of grass, and only that one grows there, whatever the ground is (`PaintedKinds`, `TerrainChunkData.plantKinds`). An entry with `weight` 0 grows only where it is painted. A library holds up to 16 entries.
+- Grass that covers its ground: `GrassKind.blade` is a blade's width in metres. Such kinds have three levels of detail (many tufts in front of the camera, fewer and wider blades further away), stand on the slope, take the ground's colour at their foot, differ in height and tone over some metres, glow against the sun and shrink away at the edge of the grass.
+- `GrassKind.layers`: the terrain layers a kind of grass grows on, in place of the grass's own, for a low lawn on one and a meadow on another. `GrassKind.dry`: how many of its blades are dry. New kind Lawn.
+- Grass props that say how tall they are (`PropBinHeader.metres`) are drawn as the terrain's own blades: at that height, with their levels of detail over the grass's radius, on the slope and in the colour of their ground. `PropBinHeader.tint` is their average colour, which the short grass around them takes. Props baked before are drawn as they were.
+- `TerrainGrassBehaviour.carpet` and `carpetRadius`: short grass that fills the ground between the tufts near the camera.
+- `TerrainVegetationBehaviour.grown`: the species of the trees that grew, with their heights, crowns and trunks, also when they are props; `whenLoaded()` waits for those props.
+- `TerrainMaterial.groundColor(layer)`: the average colour of a layer's ground.
+- Behaviours draw gizmos in the editor's Scene view: `onDrawGizmos(gizmos)` always, `onDrawGizmosSelected(gizmos)` while the entity or one it is inside of is selected. `GizmoHelper` has a colour, a matrix, lines, rays, arrows, circles, boxes, spheres, capsules, meshes, frustums and labels; `GizmoRenderer` draws them over a scene, faint where something hides them. A game never calls them.
 - Renderers: `sortOrder` (when it is drawn among the transparent ones), `writeColor` (off, only its depth is drawn: a depth prepass, or an unseen thing that hides others) and `depthOffsetFactor` / `depthOffsetUnits` (`polygonOffset`). They are saved and shown in the inspector, so effects made of several layers need no renderer of their own.
+- `TerrainMaterial.guide` shows a grid with a line each metre and the metres written (`MeasureGrid`) in place of a terrain's layers, for editors. It is not saved.
+- Textures of baked props with cut-out leaves have mipmaps that keep the leaves and their colour (`AlphaCoverage`): thin ones no longer vanish or darken with distance. Sunlight goes on round such leaves to their far side.
+- `PropBinHeader.metres`: a baked tree tells how tall it is at size 1; those that do not are 9 m, as before.
+- `PropRendererBehaviour`: one baked prop (`.prop.bin`) at an entity, away from any terrain, with its levels of detail, its wind and its shadow. A scene or prefab saves only the file it draws.
+- `Resources.reloadProp(uri)`: reads a baked prop's file again after it changed; terrains and entities that draw it show the new one.
+- `RendererBehaviour.serializesShader`: off for a renderer whose shader and material are not saved with the scene.
+- Baked props whose textures repeat past their top and bottom (`repeatsUp` in the header), as the bark of the editor's trees does.
+
+### Performance
+
+- Trees take their level of detail in smaller groups (12 m, not 32), so far fewer are drawn with their finest mesh, and with an impostor their shadows use the next mesh, not the finest: about half the triangles in a wood of detailed trees.
+- A prop whose first level of detail starts nearer than 30 m is drawn with its coarser meshes before its impostor, which now starts where the last level would (30 m at most, or where the first one does if later). It used to take the place of all of them.
 
 ### Fixed
 
+- Clouds of an atmosphere are drawn right on NVIDIA GPUs, where they were smeared into streaks: the driver read the two halves of a hash in `cloud-map.frag` wrong.
+- The behaviours of a scene's main camera ran twice a frame in a game, so a camera's script moved at twice its speed.
+- Outcrops lie along the hillside, as they were meant to: they ran down it, with their narrow side out of the slope.
+- Rocks of a terrain's library appear as soon as their props load: the ground made before that stayed without them.
+- Steep ground of terrains keeps the texture it has from its sides at any distance: past the detail distance it was drawn from above, in streaks.
+- Outcrops: rocks with a size of their own stand one over another on a wall, and all of an outcrop is of the kind painted where it is.
+- Textures of glTF models repeat, or do what the file says, instead of being mirrored, which lit the relief of every other tile from the wrong side. Import a model again for it.
+- Renderers free their buffers when they are destroyed or get another mesh.
+- Destroying a `LitShader` destroyed the textures of its material, also those that others were drawing with, such as the built-in white.
+- A shader that does not compile after a change goes on drawing with the program it had.
 - Meshes of lines and points (`drawPrimitiveType`): starting one whose indices were not a multiple of three threw an error, as its tangents, and its normals when it had none, were worked out as if it were made of triangles. They cast no shadow now (it was drawn as triangles), are saved as what they are, and `trianglesDrawn` counts lines and points (`Primitives`, `RendererBehaviour.hasShadow`).
 
 ## 9.13.1 (2026-12-29)

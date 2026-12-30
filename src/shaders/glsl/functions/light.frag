@@ -14,6 +14,8 @@ uniform sampler2D u_roughnessMap;
 uniform int u_metallicRoughnessPacked;
 uniform sampler2D u_aoMap;
 uniform sampler2D u_emissiveMap;
+uniform vec3 u_emissiveColor;      // linear, times its strength
+uniform float u_emissiveStrength;   // of the map
 
 // Face of a point light's cube for a direction from the light: +X -X +Y -Y +Z -Z
 // (same rule as ShadowMatrices.cubeFaceFor in shadow-matrices.ts).
@@ -24,24 +26,25 @@ int cubeFace(vec3 v) {
     return v.z > 0.0 ? 4 : 5;
 }
 
+// Where the taps of soft shadows are. The first five are one in the middle and four far apart.
+const vec2 SHADOW_DISK[16] = vec2[](
+    vec2(0.14383161, -0.14100790), vec2(-0.94201624, -0.39906216),
+    vec2(0.94558609, -0.76890725), vec2(0.97484398, 0.75648379),
+    vec2(-0.24188840, 0.99706507), vec2(-0.09418410, -0.92938870),
+    vec2(0.34495938, 0.29387760), vec2(-0.91588581, 0.45778432),
+    vec2(-0.81544232, -0.87912464), vec2(-0.38277543, 0.27676845),
+    vec2(0.44323325, -0.97511554), vec2(0.53742981, -0.47373420),
+    vec2(-0.26496911, -0.41893023), vec2(0.79197514, 0.19090188),
+    vec2(-0.81409555, 0.14304622), vec2(0.19984126, 0.78641367)
+);
+
 // PCF inside one atlas tile: 1 tap (hard), 4 taps on a grid, or 16 rotated
-// Poisson taps; each tap is a hardware 2x2 comparison. Returns 1 lit, 0 shadowed.
+// Poisson taps, fewer where the first agree; each tap is a hardware 2x2 comparison. Returns 1 lit, 0 shadowed.
 float sampleShadowView(int view, vec3 position, float depthBias) {
     vec4 clip = u_shadowMatrix[view] * vec4(position, 1.0);
     if (clip.w <= 0.0) return 1.0;
     vec3 p = clip.xyz / clip.w * 0.5 + 0.5;
     if (p.z > 1.0 || p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0) return 1.0;
-
-    vec2 poissonDisk[16] = vec2[](
-        vec2(-0.94201624, -0.39906216), vec2(0.94558609, -0.76890725),
-        vec2(-0.09418410, -0.92938870), vec2(0.34495938, 0.29387760),
-        vec2(-0.91588581, 0.45778432), vec2(-0.81544232, -0.87912464),
-        vec2(-0.38277543, 0.27676845), vec2(0.97484398, 0.75648379),
-        vec2(0.44323325, -0.97511554), vec2(0.53742981, -0.47373420),
-        vec2(-0.26496911, -0.41893023), vec2(0.79197514, 0.19090188),
-        vec2(-0.24188840, 0.99706507), vec2(-0.81409555, 0.14304622),
-        vec2(0.19984126, 0.78641367), vec2(0.14383161, -0.14100790)
-    );
 
     vec4 rect = u_shadowRect[view];
     float texel = u_shadowAtlas.x;
@@ -61,16 +64,21 @@ float sampleShadowView(int view, vec3 position, float depthBias) {
         sum += texture(u_shadowAtlasMap, vec3(clamp(uv + vec2( 0.5,  0.5) * texel * 2.0, lo, hi), ref));
         return sum * 0.25;
     }
+#ifdef GRASS_BLADES
+    // A blade is thinner than the blur, and many are drawn over each other: one filtered read.
+    return texture(u_shadowAtlasMap, vec3(clamp(uv, lo, hi), ref));
+#endif
     float radius = texel * 2.5;
 
     float angle = rand(p.xy) * 6.283185;
     float c = cos(angle);
     float s = sin(angle);
+    mat2 turn = mat2(c, s, -s, c) * radius;
     float lit = 0.0;
-    for (int i = 0; i < 16; i++) {
-        vec2 o = vec2(poissonDisk[i].x * c - poissonDisk[i].y * s, poissonDisk[i].x * s + poissonDisk[i].y * c);
-        lit += texture(u_shadowAtlasMap, vec3(clamp(uv + o * radius, lo, hi), ref));
-    }
+    for (int i = 0; i < 5; i++) lit += texture(u_shadowAtlasMap, vec3(clamp(uv + turn * SHADOW_DISK[i], lo, hi), ref));
+    // Well in the light or in the shade, as most places are: only the edges need the others.
+    if (lit <= 0.0 || lit >= 5.0) return lit / 5.0;
+    for (int i = 5; i < 16; i++) lit += texture(u_shadowAtlasMap, vec3(clamp(uv + turn * SHADOW_DISK[i], lo, hi), ref));
     return lit / 16.0;
 }
 
@@ -198,9 +206,31 @@ vec2 calculateBlinnPhong(vec3 lightDir, vec3 viewDir, vec3 normal, float shinine
 
 @INCLUDE_SKY_CLOUD_SHADOW_FUNC
 
+// How far up its blade a pixel is.
+#if defined(GRASS_BLADES) && defined(PROP)
+#define BLADE_UP v_prop.z
+#elif defined(GRASS_BLADES)
+#define BLADE_UP v_uv.y
+#endif
+
+// Leaves let light through: it goes on round to their far side.
+#if defined(ALPHA_CUT) && (defined(PROP) || defined(IMPOSTOR))
+const float LEAF_WRAP = 0.5;
+float leafLight(float facing) {
+    return max((facing + LEAF_WRAP) / (1.0 + LEAF_WRAP), 0.0);
+}
+#endif
+
 vec3 applyDirectionalLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal, float shininess, float specStrength) {
     vec3 lightDir = normalize(-u_dirDirection[index].xyz);
     vec2 intensities = calculateBlinnPhong(lightDir, viewDir, normal, shininess, specStrength);
+#if defined(ALPHA_CUT) && (defined(PROP) || defined(IMPOSTOR))
+    intensities.x = leafLight(dot(normal, lightDir));
+#endif
+#ifdef GRASS_BLADES
+    // Against the light the blades glow, more towards the tip.
+    intensities.x += pow(max(dot(viewDir, -lightDir), 0.0), 4.0) * 0.9 * BLADE_UP;
+#endif
     
     if (intensities.x <= 0.0) return vec3(0.0);
 
@@ -220,8 +250,14 @@ float rangeWindow(float distance, float range) {
     return w * w;
 }
 
+// Most lamps are far from most pixels: those cost no more than this.
+bool outOfRange(vec3 lightVec, float range) {
+    return range > 0.0 && dot(lightVec, lightVec) >= range * range;
+}
+
 vec3 applyPointLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal, float shininess, float specStrength) {
     vec3 lightVec = u_pointPosition[index].xyz - v_position;
+    if (outOfRange(lightVec, u_pointPosition[index].w)) return vec3(0.0);
     vec3 lightDir = normalize(lightVec);
 
     vec2 intensities = calculateBlinnPhong(lightDir, viewDir, normal, shininess, specStrength);
@@ -242,6 +278,7 @@ vec3 applyPointLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal, float
 
 vec3 applySpotLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal, float shininess, float specStrength) {
     vec3 lightVec = u_spotPosition[index].xyz - v_position;
+    if (outOfRange(lightVec, u_spotPosition[index].w)) return vec3(0.0);
     vec3 lightDir = normalize(lightVec);
 
     vec2 intensities = calculateBlinnPhong(lightDir, viewDir, normal, shininess, specStrength);
@@ -319,7 +356,7 @@ Surface defaultSurface(vec3 baseColor, vec2 uv) {
     s.roughness = (u_metallicRoughnessPacked == 1 ? rmSample.g : rmSample.r) * u_roughness;
     s.specular = texture(u_specularMap, uv).r * u_specularStrength;
     s.ao = texture(u_aoMap, uv).r;
-    s.emissive = texture(u_emissiveMap, uv).rgb;
+    s.emissive = texture(u_emissiveMap, uv).rgb * u_emissiveStrength + u_emissiveColor;
     float metallicMask = u_metallicRoughnessPacked == 1 ? rmSample.b : 1.0;
 #ifdef REFLECTIONS
     s.reflection = u_reflection;

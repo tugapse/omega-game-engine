@@ -7,9 +7,11 @@ import { JsonSerializable } from "../json-serializable";
 import { ObjectInstanciator } from "../object-instanciator";
 import { NumberRange } from "../range";
 import { RendererBehaviour } from "../../behaviours/renderer/renderer-behaviour";
+import { DrawableBehaviour } from '../../behaviours/renderer/drawable-behaviour';
 import { LightsUBO } from "./lights-ubo";
 import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
+import { SceneUniforms } from "./scene-uniforms";
 
 import { SHADOW_BUDGET, ShadowFilter, ShadowPlanner } from "./shadows";
 import { AntiAliasing, CloudQuality, EngineQuality, PostQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
@@ -74,6 +76,9 @@ export enum ToneMapping {
   /** Filmic curve (Narkowicz's ACES fit). */
   ACES = 2,
 }
+
+/** A colour in linear light: red, green, blue and how solid it is, from 0 to 1. */
+export type Background = readonly [r: number, g: number, b: number, a: number];
 
 /**
  * What a scene saves about its rendering. GPU objects (targets, textures,
@@ -264,6 +269,8 @@ export class RenderPipeline extends JsonSerializable {
   private readonly _sunRays = new SunRaysEffect();
   /** Post effects in order; disabled ones are skipped. */
   public readonly effects: PostEffect[] = [this._retro];
+  /** What shows where nothing is drawn (`Engine.render`). Null: the colour of the last `gl.clearColor`, slow to ask for. */
+  public background: Background | null = null;
   private _startTime = performance.now();
   /** Dynamic resolution: the factor applied on top of `settings.renderScale`. */
   private _dynamicFactor = 1;
@@ -278,7 +285,7 @@ export class RenderPipeline extends JsonSerializable {
   constructor(public override name: string = "Render Pipeline") {
     super("RenderPipeline");
     this._serializationIgnoreKeys.push(
-      'stats', 'ui', '_sky', '_probes', '_reflectionProbes',
+      'background', 'stats', 'ui', '_sky', '_probes', '_reflectionProbes',
       "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy", "_final", "_occlusion",
       "_passes", "_retro", "_underwater", "_sunRays", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
@@ -382,7 +389,7 @@ export class RenderPipeline extends JsonSerializable {
     if (!this.scene || !gl || !main || !this._copy) return;
 
     // The host cleared the canvas with its colour; the scene targets use the same.
-    const clearColor = Float32Array.from(gl.getParameter(gl.COLOR_CLEAR_VALUE) as Float32Array);
+    const clearColor = Float32Array.from(this.background ?? (gl.getParameter(gl.COLOR_CLEAR_VALUE) as Float32Array));
     const now = performance.now();
     const time = (now - this._startTime) / 1000;
     EngineQuality.current = this.settings;
@@ -562,7 +569,7 @@ export class RenderPipeline extends JsonSerializable {
     const sky = probe ? frame.skybox[0]?.getBehaviour(RendererBehaviour)?.shader : null;
     if (sky instanceof SkyboxShader) sky.withoutSunDisc = true;
     try {
-      this._geometryPass.execute(this.scene, ctx);
+      SceneUniforms.during(() => this._geometryPass.execute(this.scene, ctx));
     } finally {
       if (sky instanceof SkyboxShader) sky.withoutSunDisc = false;
     }
@@ -604,7 +611,7 @@ export class RenderPipeline extends JsonSerializable {
     if (index.enabled) frame.shadowCasters = ShadowCasters.among(index.queryLights(views));
     const casters = ShadowCasters.reaching(frame.shadowCasters, views, camera.transform.worldPosition);
     for (const entity of new Set([...frame.opaque, ...frame.transparent, ...casters])) {
-      entity.getBehaviour(RendererBehaviour)?.beforeRender();
+      entity.getBehaviour(DrawableBehaviour)?.beforeRender();
     }
     const { draws, triangles } = this._shadowmapPass.stats;
     this._shadowmapPass.render(shadows, casters);
@@ -653,12 +660,13 @@ export class RenderPipeline extends JsonSerializable {
    * False when it has neither: the plain copy does.
    */
   private finish(camera: Camera, look: PostLook | null, view: ViewTargets, color: RenderTarget, output: RenderTarget | null, time: number): boolean {
-    const quality = this.postQuality, antiAliasing = this.antiAliasing;
+    const gl = this._gl, quality = this.postQuality, antiAliasing = this.antiAliasing;
     if (!this._final || (!look && antiAliasing !== AntiAliasing.Fxaa)) return false;
     const { toneMapping, exposure, saturation, contrast } = this.settings;
     this.withFullscreenState(() => this._final!.render({
       color, camera, depth: view.scene.depthTexture, look, quality, antiAliasing, time, targets: view.effects,
       tone: { toneMapping, exposure: exposure.value, saturation: saturation.value, contrast: contrast.value },
+      stretch: (output?.width ?? gl.drawingBufferWidth) / color.width,
       bindOutput: () => this.bindOutput(output),
     }));
     return true;

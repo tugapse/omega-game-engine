@@ -17,7 +17,7 @@ export const CLOUD_DOME_UNIT = PANORAMA_UNIT;
 const LAYERS = 3;
 
 /** Frames a picture takes, a small one and a fine one; and when what shows is no longer so. */
-const FRAMES = 32, FINE_FRAMES = 64, HURRY = 8;
+const FRAMES = 64, FINE_FRAMES = 128, HURRY = 8;
 
 /** How far (km) the clouds may go between two pictures before the last ones are no longer good. */
 const STRAY = 1;
@@ -157,7 +157,7 @@ export class CloudDome {
     const { gl, size } = this;
     CloudNoise.bind(gl);
     CloudMap.bind(gl);
-    const guard = new GlStateGuard(gl), program = (this.program ??= new FullscreenProgram(gl, ShaderSources.frag.cloud_volume));
+    const guard = new GlStateGuard(gl, false), program = (this.program ??= new FullscreenProgram(gl, ShaderSources.frag.cloud_volume));
     gl.bindFramebuffer(gl.FRAMEBUFFER, (this.target ??= gl.createFramebuffer()));
     gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.texture, 0, this.drawing);
     gl.viewport(0, 0, size, size);

@@ -8,6 +8,9 @@ import { PlantGroup, PlantGroups } from './plant-group';
 /** A cell's side (m). */
 export const PLANT_CELL = 32;
 
+/** The same for trees: their meshes are heavy, so fewer of them should be drawn finer than their own distance asks for. */
+export const TREE_CELL = 12;
+
 /** How far the wind can push a plant out of its still shape (m). */
 const SWAY = 1;
 

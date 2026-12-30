@@ -5,9 +5,8 @@
 // wind). Shaders compiled with INSTANCED read them (default.vert, shadow-caster.vert).
 import { ProgramState } from './program-state';
 import { vec3 } from 'gl-matrix';
-import type { VertexArray } from '../../shaders/vertex-array';
 import { Sphere } from './culling';
-import type { SharedMeshBuffers } from './mesh-buffers';
+import type { GpuMesh } from './gpu-mesh';
 
 /**
  * @constant {number} INSTANCE_FLOATS
@@ -28,6 +27,9 @@ export interface InstanceLayout {
 
 /** Place, turn about y, two scales, tint and phase: plants, and `InstancedMeshRendererBehaviour`. */
 export const COMPACT_INSTANCES: InstanceLayout = { floats: INSTANCE_FLOATS, attributes: INSTANCE_ATTRIBUTES };
+
+/** The same and the colour of the ground under it: blades of grass (`GRASS_BLADES`). */
+export const BLADE_INSTANCES: InstanceLayout = { floats: 12, attributes: [...INSTANCE_ATTRIBUTES, 'a_instanceC'] };
 
 /**
  * Any turn, three scales and a colour, for shaders compiled with INSTANCED_FULL:
@@ -50,10 +52,8 @@ export interface InstanceSource {
 export interface InstanceBatch {
   buffer: WebGLBuffer;
   count: number;
-  mesh: SharedMeshBuffers;
+  mesh: GpuMesh;
   indexCount: number;
-  /** Keeps what the renderer's shader binds to draw them. */
-  array: VertexArray;
 }
 
 /** Instances of a mesh: their data and their attributes. */

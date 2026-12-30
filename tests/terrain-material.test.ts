@@ -70,3 +70,46 @@ describe('TerrainMaterial', () => {
     expect(back.heightBlend).toBe(0.5);
   });
 });
+
+describe('the depth of a layer', () => {
+  it('reaches the shader, and a layer saved without one is flat', () => {
+    const m = new TerrainMaterial();
+    m.layers.forEach((l) => delete l.depth);
+    expect([m.hasDepth, m.uniforms().slope[7]]).toEqual([false, 0]);
+    m.layers[1].depth = 0.25;
+    m.changed();
+    expect([m.hasDepth, m.uniforms().slope[7]]).toEqual([true, 0.25]);
+  });
+
+  it('is saved, and whether it is drawn', async () => {
+    const m = new TerrainMaterial(), back = new TerrainMaterial();
+    m.layers[0].depth = 0.05;
+    m.parallax = false;
+    await back.fromJson(JSON.parse(JSON.stringify(m.toJsonObject())));
+    expect([back.layers[0].depth, back.parallax]).toEqual([0.05, false]);
+  });
+
+  it('is not of the guide, which is a flat grid', () => {
+    const m = new TerrainMaterial();
+    m.layers[0].depth = 0.05;
+    m.guide = true;
+    expect(m.hasDepth).toBe(false);
+  });
+});
+
+describe('the guide of a terrain', () => {
+  it('gives every layer the metres of the grid, and the layers come back', () => {
+    const m = new TerrainMaterial(), before = [...m.uniforms().tiling];
+    m.guide = true;
+    for (let i = 0; i < m.layers.length; i++) expect(m.uniforms().tiling[i * 4]).toBe(10);
+    m.guide = false;
+    expect([...m.uniforms().tiling]).toEqual(before);
+  });
+
+  it('is not saved', () => {
+    const m = new TerrainMaterial();
+    m.guide = true;
+    expect(Object.keys(m.toJsonObject())).not.toContain('guide');
+    expect(m.toJsonObject()['layers']).toHaveLength(4);
+  });
+});

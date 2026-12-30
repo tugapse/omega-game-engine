@@ -53,10 +53,13 @@ vec3 applyFog(vec3 originalColor, float fogOffset, vec3 fragPos, vec3 camPos, in
     float distance = length(fragPos - camPos) + fogOffset;
 
     if (u_fogSun.w > 0.5) {
-        // Under the horizon it is the colour just over it, where the ground ends. The sun's glow is in it already.
+        // Under the horizon it is the colour just over it, where the ground ends. The sun's glow is in it already:
+        // around the sun, by where one really looks, or it would run down the ground below it as on polished floor.
         vec3 way = fragPos - camPos;
+        vec3 look = normalize(way);
+        float level = look.y < 0.0 ? length(look.xz) : 1.0;
         way.y = max(way.y, 0.001 * length(way.xz) + 1e-4);
-        effectiveFogColor = airLight(u_fogSky, normalize(way), u_fogSun.xyz, u_fogAirTint, u_fogNight);
+        effectiveFogColor = airLightFacing(u_fogSky, normalize(way), u_fogSun.xyz, dot(look, u_fogSun.xyz), level, u_fogAirTint, u_fogNight);
     } else if (numLights > 0) {
         vec3 viewDir = normalize(fragPos - camPos);
         vec3 lDir = normalize(-lightDir);

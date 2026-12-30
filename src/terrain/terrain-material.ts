@@ -1,6 +1,8 @@
 // The terrain's material: its layers (textures and rules) and how they blend.
 // One material is shared by every chunk; its textures live in two texture
 // arrays (colours and normals), made once per WebGL context.
+import { GroundTint, LinearRgb } from './grass/ground-tint';
+import { MEASURE_GRID_METRES } from './measure-grid';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import type { LoadedImage } from '../core/resources/resource-loader';
 import { Resources } from '../core/resources/resources';
@@ -16,6 +18,18 @@ import { GroundTexture, GroundTextures } from './terrain-textures';
  * @type {Map<string, GroundTexture>}
  */
 const generated = new Map<string, GroundTexture>();
+
+/** The textures of every layer. */
+export interface TerrainTextures {
+  albedo: TextureArray;
+  normal: TextureArray;
+}
+
+/** The average colours of the images that loaded. */
+const imageTints = new Map<string, LinearRgb>();
+
+/** Texels along the guide's grid: its numbers are read from afar. */
+const GUIDE_SIZE = 1024;
 
 /**
  * Represents the material properties for terrain rendering, inheriting from LitMaterial.
@@ -49,10 +63,16 @@ export class TerrainMaterial extends LitMaterial {
    * @property {boolean} triplanar If true, projects textures from the sides on steep slopes.
    */
   public triplanar = true;
+  /** Draws the layers that have a `depth` with it, near the camera. Costs up to 20 reads more a pixel there. */
+  public parallax = true;
   /**
    * @property {[number, number, number, number]} brush Defines the editing brush parameters: world x, z, radius, shown (1/0). This is not saved.
    */
   public brush: [number, number, number, number] = [0, 0, 0, 0];
+  /**
+   * Shows a grid with its metres in place of the layers: a guide for whoever makes the scene. Not saved, so never in a game.
+   */
+  public guide = false;
   /**
    * @property {Float32Array} biomeLayers A per-layer vec4 array indicating where each biome allows the rules to place it (Biomes.packLayers). Set by terrain from its biomes; not saved.
    */
@@ -76,6 +96,10 @@ export class TerrainMaterial extends LitMaterial {
    * @private
    */
   private arrays = new Map<WebGL2RenderingContext, { version: number; albedo: TextureArray; normal: TextureArray }>();
+  /** The grid of the guide, per context: one texture for every layer. */
+  private guides = new Map<WebGL2RenderingContext, TerrainTextures>();
+  /** What the layers are while the guide shows. */
+  private guidePacked: { count: number; data: ReturnType<typeof TerrainLayers.packUniforms> } | null = null;
   /**
    * Stores the packed uniform data for the shader, cached based on the material version.
    * @private
@@ -88,7 +112,7 @@ export class TerrainMaterial extends LitMaterial {
    */
   constructor() {
     super();
-    this._serializationIgnoreKeys.push('arrays', 'packed', 'textureVersion', 'version', 'brush', 'biomeLayers');
+    this._serializationIgnoreKeys.push('arrays', 'packed', 'textureVersion', 'version', 'brush', 'biomeLayers', 'guide', 'guides', 'guidePacked');
   }
 
   /**
@@ -106,6 +130,7 @@ export class TerrainMaterial extends LitMaterial {
    * @returns {ReturnType<typeof TerrainLayers.packUniforms>} The packed uniform data.
    */
   uniforms(): ReturnType<typeof TerrainLayers.packUniforms> {
+    if (this.guide) return this.guideUniforms();
     if (!this.packed || this.packed.version !== this.version) this.packed = { version: this.version, data: TerrainLayers.packUniforms(this.layers) };
     return this.packed.data;
   }
@@ -115,7 +140,8 @@ export class TerrainMaterial extends LitMaterial {
    * @param {WebGL2RenderingContext} gl The WebGL context.
    * @returns {{ albedo: TextureArray; normal: TextureArray }} An object containing the albedo and normal texture arrays.
    */
-  textures(gl: WebGL2RenderingContext): { albedo: TextureArray; normal: TextureArray } {
+  textures(gl: WebGL2RenderingContext): TerrainTextures {
+    if (this.guide) return this.guideTextures(gl);
     let t = this.arrays.get(gl);
     if (t && t.version === this.textureVersion) return t;
     t?.albedo.destroy();
@@ -128,13 +154,38 @@ export class TerrainMaterial extends LitMaterial {
       const g = TerrainMaterial.groundTexture(layer.ground, size);
       albedo.setLayer(i, g.albedo);
       normal.setLayer(i, g.normal);
-      if (layer.albedoUri) void TerrainMaterial.loadInto(gl, albedo, i, layer.albedoUri);
+      if (layer.albedoUri) void TerrainMaterial.loadInto(gl, albedo, i, layer.albedoUri, true);
       if (layer.normalUri) void TerrainMaterial.loadInto(gl, normal, i, layer.normalUri);
     });
     albedo.generateMipmaps();
     normal.generateMipmaps();
     t = { version: this.textureVersion, albedo, normal };
     this.arrays.set(gl, t);
+    return t;
+  }
+
+  /** Every layer keeps where its rules place it, and looks like the grid. */
+  private guideUniforms(): ReturnType<typeof TerrainLayers.packUniforms> {
+    const count = this.layers.length;
+    if (this.guidePacked?.count !== count) {
+      const grid = TerrainLayers.make('', 'grid', { tiling: MEASURE_GRID_METRES });
+      this.guidePacked = { count, data: TerrainLayers.packUniforms(this.layers.map(() => grid)) };
+    }
+    return this.guidePacked.data;
+  }
+
+  /** One texture: an array gives its last to the layers past it. */
+  private guideTextures(gl: WebGL2RenderingContext): TerrainTextures {
+    let t = this.guides.get(gl);
+    if (!t) {
+      const grid = TerrainMaterial.groundTexture('grid', GUIDE_SIZE);
+      t = { albedo: new TextureArray(gl, GUIDE_SIZE, 1), normal: new TextureArray(gl, GUIDE_SIZE, 1) };
+      t.albedo.setLayer(0, grid.albedo);
+      t.normal.setLayer(0, grid.normal);
+      t.albedo.generateMipmaps();
+      t.normal.generateMipmaps();
+      this.guides.set(gl, t);
+    }
     return t;
   }
 
@@ -149,6 +200,7 @@ export class TerrainMaterial extends LitMaterial {
       heightBlend: this.heightBlend,
       macroVariation: this.macroVariation,
       triplanar: this.triplanar,
+      parallax: this.parallax,
       textureSize: this.textureSize,
     };
   }
@@ -165,8 +217,25 @@ export class TerrainMaterial extends LitMaterial {
     if (typeof j.heightBlend === 'number') this.heightBlend = j.heightBlend;
     if (typeof j.macroVariation === 'number') this.macroVariation = j.macroVariation;
     if (typeof j.triplanar === 'boolean') this.triplanar = j.triplanar;
+    if (typeof j.parallax === 'boolean') this.parallax = j.parallax;
     if (typeof j.textureSize === 'number') this.textureSize = j.textureSize;
     this.changed(true);
+  }
+
+  /** Whether any layer that shows has a depth (the guide's grid is flat). */
+  get hasDepth(): boolean {
+    return !this.guide && this.layers.some((l, i) => i < MAX_TERRAIN_LAYERS && (l.depth ?? 0) > 0);
+  }
+
+  /** Changes whenever `groundColor` may. */
+  get groundStamp(): string { return `${this.version}:${imageTints.size}`; }
+
+  /** The average colour of a layer's ground, in linear light (with an image, of that image once it has loaded). */
+  groundColor(index: number): LinearRgb {
+    const layer = this.layers[index];
+    const image = layer.albedoUri ? imageTints.get(layer.albedoUri) : undefined;
+    const mean = image ?? GroundTint.ofGround(TerrainMaterial.groundTexture(layer.ground, this.textureSize));
+    return [mean[0] * layer.tint[0], mean[1] * layer.tint[1], mean[2] * layer.tint[2]];
   }
 
   /**
@@ -189,9 +258,10 @@ export class TerrainMaterial extends LitMaterial {
    * @param {TextureArray} array The target texture array.
    * @param {number} layer The index of the layer to populate.
    * @param {string} uri The URI of the image to load.
+   * @param {boolean} tint Whether to keep its average colour (`groundColor`).
    * @returns {Promise<void>} A promise that resolves when the image is loaded and set.
    */
-  private static async loadInto(gl: WebGL2RenderingContext, array: TextureArray, layer: number, uri: string): Promise<void> {
+  private static async loadInto(gl: WebGL2RenderingContext, array: TextureArray, layer: number, uri: string, tint = false): Promise<void> {
     if (typeof document === 'undefined') return;
     let img: LoadedImage;
     try { img = await Resources.for(gl).loadImage(uri); } catch (error) { console.warn(`Terrain: could not load ${uri}`, error); return; }
@@ -202,7 +272,9 @@ export class TerrainMaterial extends LitMaterial {
       canvas.width = canvas.height = array.size;
       const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
       ctx.drawImage(img, 0, 0, array.size, array.size);
-      array.setLayer(layer, ctx.getImageData(0, 0, array.size, array.size).data);
+      const pixels = ctx.getImageData(0, 0, array.size, array.size).data;
+      if (tint) imageTints.set(uri, GroundTint.of(pixels));
+      array.setLayer(layer, pixels);
       array.generateMipmaps();
     } finally {
       if ('close' in img) img.close();

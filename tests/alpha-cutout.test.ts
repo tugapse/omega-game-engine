@@ -9,7 +9,6 @@ import { EMBEDDED_SHADERS } from '../src/shaders/embedded-shaders';
 import { ShaderSources } from '../src/shaders/shader-sources';
 import { fakeGl } from './fake-gl';
 
-const sync = (r: object) => (r as { syncAlphaCut(): void }).syncAlphaCut();
 /** A picture's bytes from its alphas. */
 const picture = (...alphas: number[]) => alphas.flatMap((a) => [255, 255, 255, a]);
 
@@ -29,14 +28,11 @@ describe('a material with an alpha cutoff', () => {
   it('compiles the cut only while it is used', () => {
     const { gl } = fakeGl(), material = new UnlitMaterial(), r = new MeshRendererBehaviour(gl);
     r.shader = new UnlitShader(gl, material);
-    sync(r);
-    expect(r.shader.defines).toEqual([]);
+    expect(r.variant.defines).toEqual([]);
     material.alphaCutoff = 0.5;
-    sync(r); sync(r);
-    expect(r.shader.defines).toEqual(['ALPHA_CUT']);
+    expect(r.variant.defines).toEqual(['ALPHA_CUT']);
     material.alphaCutoff = 0;
-    sync(r);
-    expect(r.shader.defines).toEqual([]);
+    expect(r.variant.defines).toEqual([]);
   });
 
   it('leaves alone shaders with a fragment stage of their own', () => {
@@ -44,8 +40,7 @@ describe('a material with an alpha cutoff', () => {
     material.alphaCutoff = 0.5;
     r.shader = new LitShader(gl, material);
     r.shader.fragUri = ShaderSources.frag.graph_lit;
-    sync(r);
-    expect([r.shader.defines, r.alphaThreshold]).toEqual([[], 0]);
+    expect([r.variant.defines, r.alphaThreshold]).toEqual([[], 0]);
   });
 
   it('is saved, and older files have none', async () => {
@@ -65,28 +60,6 @@ describe('a material with an alpha cutoff', () => {
     for (const uri of [ShaderSources.frag.default_lit, ShaderSources.frag.default_unlit, ShaderSources.frag.depth_only])
       expect(EMBEDDED_SHADERS[uri]).toContain('< u_alphaCutoff) discard;');
     expect(EMBEDDED_SHADERS[ShaderSources.vertex.shadow_caster]).toContain('a_uv * u_uvScale + u_uvOffset');
-  });
-});
-
-describe('Shader.setDefine', () => {
-  it('compiles again what was compiled, and once more for a change made meanwhile', async () => {
-    const { gl } = fakeGl(), shader = new LitShader(gl, new LitMaterial());
-    const inner = shader as unknown as { _shaderProgram: object; _initialized: boolean };
-    let finish: (() => void)[] = [];
-    const compiled: string[][] = [];
-    shader.initialize = () => {
-      compiled.push([...shader.defines]);
-      return new Promise((done) => finish.push(() => { inner._initialized = true; done(true); }));
-    };
-    shader.setDefine('A', true);
-    expect(compiled).toEqual([]);
-    inner._shaderProgram = {};
-    shader.setDefine('A', false);
-    shader.setDefine('B', true);
-    expect(compiled).toEqual([[]]);
-    finish[0]();
-    await new Promise((r) => setTimeout(r));
-    expect(compiled).toEqual([[], ['B']]);
   });
 });
 
