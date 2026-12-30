@@ -9,16 +9,28 @@ type UniformValue = number | ArrayLike<number>;
 /** How a uniform is sent: a float, an integer, vectors (arrays of them, for the longest) and matrices. */
 export type UniformKind = 'float' | 'int' | 'vec2' | 'vec3' | 'vec4' | 'mat3' | 'mat4';
 
+/** What is known of one uniform. */
+interface Uniform {
+  /** Undefined: not asked for yet; null: the program does not use it. */
+  location: WebGLUniformLocation | null | undefined;
+  /** What it got last. */
+  value: number | Float32Array | undefined;
+}
+
 const states = new WeakMap<WebGLProgram, ProgramState>();
 
 /** The locations and last uniform values of one linked program. */
 export class ProgramState {
-  private readonly uniforms = new Map<string, WebGLUniformLocation | null>();
+  private readonly uniforms = new Map<string, Uniform>();
   private readonly attributes = new Map<string, number>();
-  private readonly values = new Map<string, number | Float32Array>();
   private readonly kinds = new Map<string, UniformKind>();
   /** Who set the uniforms last, of those who share the program and may leave some of them out (see `claim`). */
   private user: object | null = null;
+
+  /** Whether this is who set the uniforms last. */
+  isUsedBy(user: object): boolean {
+    return this.user === user;
+  }
 
   private constructor(private readonly gl: WebGL2RenderingContext, private readonly program: WebGLProgram) {}
 
@@ -38,9 +50,18 @@ export class ProgramState {
    * @param name The uniform's name.
    */
   uniform(name: string): WebGLUniformLocation | null {
-    let location = this.uniforms.get(name);
-    if (location === undefined) this.uniforms.set(name, (location = this.gl.getUniformLocation(this.program, name)));
-    return location;
+    return this.locate(name, this.known(name));
+  }
+
+  private known(name: string): Uniform {
+    let uniform = this.uniforms.get(name);
+    if (!uniform) this.uniforms.set(name, (uniform = { location: undefined, value: undefined }));
+    return uniform;
+  }
+
+  private locate(name: string, uniform: Uniform): WebGLUniformLocation | null {
+    if (uniform.location === undefined) uniform.location = this.gl.getUniformLocation(this.program, name);
+    return uniform.location;
   }
 
   /**
@@ -61,10 +82,14 @@ export class ProgramState {
    * @param value The value about to be sent.
    */
   changes(name: string, value: UniformValue): boolean {
-    const last = this.values.get(name);
+    return ProgramState.keep(this.known(name), value);
+  }
+
+  private static keep(uniform: Uniform, value: UniformValue): boolean {
+    const last = uniform.value;
     if (typeof value === 'number') {
       if (last === value) return false;
-      this.values.set(name, value);
+      uniform.value = value;
       return true;
     }
     if (last instanceof Float32Array && last.length === value.length) {
@@ -74,7 +99,7 @@ export class ProgramState {
       last.set(value);
       return true;
     }
-    this.values.set(name, Float32Array.from(value));
+    uniform.value = Float32Array.from(value);
     return true;
   }
 
@@ -86,8 +111,8 @@ export class ProgramState {
    * @param use Puts the program in use; called only when there is something to send.
    */
   send(name: string, kind: UniformKind, value: UniformValue, use: () => void): void {
-    const location = this.uniform(name);
-    if (location === null || !this.changes(name, value)) return;
+    const uniform = this.known(name), location = this.locate(name, uniform);
+    if (location === null || !ProgramState.keep(uniform, value)) return;
     this.kinds.set(name, kind);
     use();
     this.upload(location, kind, value);
@@ -117,7 +142,7 @@ export class ProgramState {
     if (this.user === user) return;
     this.user = user;
     for (const name of own.missingFrom(this.kinds)) {
-      const last = this.values.get(name)!;
+      const last = this.known(name).value!;
       this.send(name, this.kinds.get(name)!, typeof last === 'number' ? 0 : new Float32Array(last.length), use);
     }
   }

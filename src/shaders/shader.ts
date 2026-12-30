@@ -214,12 +214,33 @@ export class Shader extends JsonSerializable {
     if (state.uniform('u_vertexUv2')) this.setFloat('u_vertexUv2', buffers.uv2 ? 1 : 0);
   }
 
+  /** Who keeps its program in use while something is drawn, and which. */
+  private static held: { shader: Shader; program: WebGLProgram } | null = null;
+
+  /**
+   * Puts its program in use for a whole draw: until `letGo`, asking for it again costs nothing.
+   * Nothing else may take the program away meanwhile without a shader's `use`.
+   */
+  public hold(): void {
+    Shader.held = null;
+    this.use();
+    const program = this.shaderProgram;
+    if (program) Shader.held = { shader: this, program };
+  }
+
+  /** The end of the draw `hold` was for. */
+  public letGo(): void {
+    Shader.held = null;
+  }
+
   /**
    * Activates this shader program for rendering.
    */
   public use(): void {
     const program = this.shaderProgram;
     if (!program) return;
+    if (Shader.held?.shader === this && Shader.held.program === program) return;
+    Shader.held = null;
     this.gl.useProgram(program);
     if (this.isBuiltIn) this.claimProgram(this.programState);
   }
@@ -318,7 +339,7 @@ export class Shader extends JsonSerializable {
     if (!slot) return;
     const state = this.programState;
     if (this.isBuiltIn) {
-      this.claimProgram(state);
+      if (!state.isUsedBy(this)) this.claimProgram(state);
       slot.uniforms.add(name);
     }
     state.send(name, kind, value, this.useOwn);
@@ -335,7 +356,7 @@ export class Shader extends JsonSerializable {
 
   /** The program's locations and last uniform values. */
   public get programState(): ProgramState {
-    return ProgramState.of(this.gl, this.shaderProgram!);
+    return this.programs.currentState ?? ProgramState.of(this.gl, this.shaderProgram!);
   }
 
   /**
