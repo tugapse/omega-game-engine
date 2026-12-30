@@ -45,6 +45,9 @@
 
 ### Fixed
 
+- Steep ground of terrains keeps the texture it has from its sides at any distance: past the detail distance it was drawn from above, in streaks.
+- Outcrops: rocks with a size of their own stand one over another on a wall, and all of an outcrop is of the kind painted where it is.
+- Textures of glTF models repeat, or do what the file says, instead of being mirrored, which lit the relief of every other tile from the wrong side. Import a model again for it.
 - Renderers free their buffers when they are destroyed or get another mesh.
 - Destroying a `LitShader` destroyed the textures of its material, also those that others were drawing with, such as the built-in white.
 - A shader that does not compile after a change goes on drawing with the program it had.

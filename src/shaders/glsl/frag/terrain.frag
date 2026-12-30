@@ -32,7 +32,7 @@ uniform float u_heightBlend;              // depth of the blend by texture heigh
 uniform float u_terrainBaseY;             // world height of the terrain's origin
 uniform float u_macroVariation;           // large-scale brightness variation (0 to 1)
 uniform vec4 u_brush;                     // the editing brush: world x, z, radius, shown (1/0)
-uniform float u_detailDistance;           // beyond it (m) no normal maps, no triplanar, one noise octave
+uniform float u_detailDistance;           // beyond it (m) no normal maps, one noise octave
 #ifndef CAVE
 // The caves near this chunk (terrain/terrain-cave.ts, CaveShape.pack), in the
 // terrain's space: the ground on the edge of a hole is cut where it is in their air, so
@@ -207,13 +207,15 @@ void main() {
     float cover = clamp(s0.r + s0.g + s0.b + s0.a + s1.r + s1.g + s1.b + s1.a, 0.0, 1.0);
 
     // 3. Sample the layers that show, blended by their texture heights.
+    // Steep ground takes them from its sides, at any distance: from above they are drawn out into streaks.
     float tri = 0.0;
 #ifdef TRIPLANAR
-    tri = geo.y < 0.7 ? near : 0.0;
+    tri = 1.0 - smoothstep(0.66, 0.76, geo.y);
 #endif
 #ifdef CAVE
     tri = geo.y < 0.7 ? 1.0 : 0.0;
 #endif
+    float flank = tri * near;   // their relief shows only near
     vec3 tb = pow(abs(geo), vec3(4.0));
     tb /= max(tb.x + tb.y + tb.z, 0.0001);
 
@@ -255,7 +257,7 @@ void main() {
         if (near > 0.0) nm = mix(nm, texture(u_layerNormal, vec3(v_position.xz / max(u_layerTiling[i].x, 0.01), float(i))), near);
         color += pow(albedo[i].rgb + 0.0001, vec3(2.2)) * u_layerTint[i].rgb * b;
         detail += vec3((nm.rg * 2.0 - 1.0) * u_layerTiling[i].y, nm.b * 2.0 - 1.0) * b;
-        if (tri > 0.0) {
+        if (flank > 0.0) {
             float scale = 1.0 / max(u_layerTiling[i].x, 0.01);
             vec2 a = texture(u_layerNormal, vec3(v_position.zy * scale, float(i))).rg * 2.0 - 1.0;
             vec2 c = texture(u_layerNormal, vec3(v_position.xy * scale, float(i))).rg * 2.0 - 1.0;
@@ -279,7 +281,7 @@ void main() {
     vec3 bt = normalize(cross(t, geo));
     vec3 normal = normalize(mat3(t, bt, geo) * detail);
     normal = normalize(mix(geo, normal, clamp(geo.y * 1.4, 0.0, 1.0)));
-    if (tri > 0.0) normal = normalize(mix(normal, normalize(geo + sides / total * 1.3), tri));
+    if (flank > 0.0) normal = normalize(mix(normal, normalize(geo + sides / total * 1.3), flank));
 
     vec3 lit = calculateLitColorWithNormal(color, normal, 0.04 * (1.0 - rough), rough, 1.0, vec3(0.0));
 #ifdef CAVE

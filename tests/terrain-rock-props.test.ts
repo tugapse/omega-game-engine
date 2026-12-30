@@ -37,6 +37,14 @@ describe('rocks with a size of their own', () => {
     expect(placed([at(100, 100), at(100.5, 100), at(110, 100)], 0).length / INSTANCE_FLOATS).toBe(2);
   });
 
+  it('stand one over another on a wall, all of the kind painted there', () => {
+    expect(placed([at(100, 100), at(101.2, 100)], 0).length / INSTANCE_FLOATS).toBe(1);
+    expect(placed([at(100, 100), at(101.2, 100)], 60).length / INSTANCE_FLOATS).toBe(2);
+    const entries = [PropEntries.create('asset://a', { weight: 0, mark: 4 }), PropEntries.create('asset://b')], g = ground(0);
+    const kinds = (mark: number) => [...OutcropRocks.entryInstances([{ ...at(100, 100), mark }], entries, [rock(), rock()], g, [], 0.4).props.keys()];
+    expect([kinds(4), kinds(0)]).toEqual([['0:0'], ['1:0']]);
+  });
+
   it('small stones take their height too', () => {
     expect(PropEntries.ofStone(rock({ category: 'stone', metres: 0.5 }))).toBeCloseTo(0.25);
     expect(PropEntries.ofStone(rock({ category: 'stone', metres: undefined }))).toBeCloseTo(0.25 / 3);

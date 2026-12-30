@@ -15,6 +15,9 @@ export interface GltfParseOptions {
   flatShading?: boolean;
 }
 
+/** WebGL's REPEAT, what a glTF texture does when it does not tell. */
+const REPEAT = 10497;
+
 interface ParsedPrimitiveRef {
   meshIndex: number;
   materialIndex?: number;
@@ -131,6 +134,10 @@ class GltfConverter {
       } else {
         this.model.images.push({ name, mimeType: img.mimeType || 'image/png' });
       }
+    }
+    for (const { source, sampler } of this.doc.textures ?? []) {
+      const image = source === undefined ? undefined : this.model.images[source], how = sampler === undefined ? undefined : this.doc.samplers?.[sampler];
+      if (image) image.wrap ??= [how?.wrapS ?? REPEAT, how?.wrapT ?? REPEAT];
     }
   }
 

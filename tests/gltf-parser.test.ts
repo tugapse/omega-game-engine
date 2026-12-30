@@ -134,7 +134,8 @@ describe('GltfParser', () => {
         { bufferView: 8, mimeType: 'image/png', name: 'albedo' },
         { bufferView: 8, mimeType: 'image/png', name: 'orm' },
       ],
-      textures: [{ source: 0 }, { source: 1 }],
+      textures: [{ source: 0 }, { source: 1, sampler: 0 }],
+      samplers: [{ wrapS: 33071 }],
       materials: [
         {
           name: 'Metal',
@@ -178,6 +179,8 @@ describe('GltfParser', () => {
     expect(model.unitScale).toBe(1);
     expect(model.images).toHaveLength(2);
     expect(model.images[0].data).toEqual(fakePng);
+    // Without a wrap a texture repeats.
+    expect(model.images.map((i) => i.wrap)).toEqual([[10497, 10497], [33071, 10497]]);
 
     expect(model.materials).toHaveLength(1);
     const mat = model.materials[0];
