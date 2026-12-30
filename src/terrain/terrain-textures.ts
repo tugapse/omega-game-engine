@@ -1,18 +1,19 @@
 // Ground textures made in code, so a terrain looks like something before any
-// image is given to it: grass, dirt, rock, snow, sand and gravel. Each is a
+// image is given to it: grass, dirt, rock, snow, sand and gravel (and a grid that measures: measure-grid.ts). Each is a
 // tiling height field turned into a colour (alpha = height, for the height
 // blend) and a normal map (alpha = roughness). Pure TypeScript, tested in Node.
 import { Noise2D } from './terrain-noise';
+import { MeasureGrid } from './measure-grid';
 import { Smooth } from '../core/smooth';
 
 /** The kinds of ground a texture can be generated for. */
-export type GroundKind = 'grass' | 'dirt' | 'rock' | 'snow' | 'sand' | 'gravel';
+export type GroundKind = 'grass' | 'dirt' | 'rock' | 'snow' | 'sand' | 'gravel' | 'grid';
 
 /**
  * @type {GroundKind[]}
  * @description List of all available ground texture kinds.
  */
-export const GROUND_KINDS: GroundKind[] = ['grass', 'dirt', 'rock', 'snow', 'sand', 'gravel'];
+export const GROUND_KINDS: GroundKind[] = ['grass', 'dirt', 'rock', 'snow', 'sand', 'gravel', 'grid'];
 
 /**
  * @interface GroundTexture
@@ -40,6 +41,7 @@ export class GroundTextures {
    * @returns {GroundTexture} The generated texture object containing albedo and normal maps.
    */
   static create(kind: GroundKind, size = 256, seed = 1): GroundTexture {
+    if (kind === 'grid') return MeasureGrid.texture(size);
     const recipe = RECIPES[kind];
     const noise = new Noise2D(seed * 101 + GROUND_KINDS.indexOf(kind) * 7);
     // Noise with `cells` lattice cells across the texture: tiles exactly.
@@ -115,7 +117,7 @@ interface Recipe {
  * @type {Record<GroundKind, Recipe>}
  * @description A map containing the procedural generation recipes for each ground kind.
  */
-const RECIPES: Record<GroundKind, Recipe> = {
+const RECIPES: Record<Exclude<GroundKind, 'grid'>, Recipe> = {
   grass: {
     height: (f, u, v) => Smooth.clamp01(0.5 + f(u, v, 64) * 0.5 + f(u, v, 16) * 0.25),
     color: (h, f, u, v) => {
