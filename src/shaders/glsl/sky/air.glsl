@@ -10,10 +10,12 @@ float hazePhase(float facing) {
 
 // tint: the air's colour times its brightness; night: the light there is without a sun.
 // facing: the cosine between the sun and where one looks, for the glow around it.
-vec3 airLightFacing(highp sampler2DArray pictures, vec3 viewDir, vec3 sunDir, float facing, vec3 tint, vec3 night) {
+// level: 1 looking level, 0 straight down, where every way round has the same light.
+vec3 airLightFacing(highp sampler2DArray pictures, vec3 viewDir, vec3 sunDir, float facing, float level, vec3 tint, vec3 night) {
     const vec2 SIZE = vec2(32.0, 64.0);
     vec2 view = viewDir.xz, sun = sunDir.xz;
     float around = acos(clamp(dot(view, sun) * inversesqrt(max(dot(view, view) * dot(sun, sun), 1e-10)), -1.0, 1.0)) / 3.14159265;
+    around = mix(0.5, around, level);
     float height = asin(clamp(viewDir.y, -1.0, 1.0)) / 1.57079633;
     vec2 uv = vec2((around * (SIZE.x - 1.0) + 0.5) / SIZE.x, 0.5 + 0.5 * sign(height) * sqrt(abs(height)));
     // They are in a corner of their texture (AtmosphereTexture).
@@ -26,5 +28,5 @@ vec3 airLightFacing(highp sampler2DArray pictures, vec3 viewDir, vec3 sunDir, fl
 }
 
 vec3 airLight(highp sampler2DArray pictures, vec3 viewDir, vec3 sunDir, vec3 tint, vec3 night) {
-    return airLightFacing(pictures, viewDir, sunDir, dot(viewDir, sunDir), tint, night);
+    return airLightFacing(pictures, viewDir, sunDir, dot(viewDir, sunDir), 1.0, tint, night);
 }
