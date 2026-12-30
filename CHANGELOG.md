@@ -1,5 +1,12 @@
 # Changelog
 
+## 10.1.0 (2026-12-30)
+
+### Added
+
+- Shader graph: `{ kind: 'hdr' }` in `GraphPropertyControl` for HDR colour properties with intensity.
+- Playground: a dissolve with a glowing edge and bloom, in the shader graph scene.
+
 ## 10.0.0 (2026-12-30)
 
 ### Changed

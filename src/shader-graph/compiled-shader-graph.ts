@@ -16,8 +16,8 @@ export type GraphPropertyType = 'float' | 'vec2' | 'vec3' | 'vec4' | 'color' | '
 /** A value a material gives a property: numbers, or a texture's URI. */
 export type GraphPropertyValue = number[] | string;
 
-/** How an editor shows a number property: a switch (0 or 1), or a slider between two values. */
-export type GraphPropertyControl = { kind: 'switch' } | { kind: 'slider'; min: number; max: number };
+/** How an editor shows a property: a switch, a slider between two values, or an HDR colour with intensity. */
+export type GraphPropertyControl = { kind: 'switch' } | { kind: 'slider'; min: number; max: number } | { kind: 'hdr' };
 
 /** What a graph may ask of the mesh besides position, normal, uv and tangents. */
 export type GraphMeshInput = 'color' | 'uv2' | 'object' | 'ids';
