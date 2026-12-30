@@ -1,6 +1,5 @@
 import { vec3 } from 'gl-matrix';
 import { SceneFog } from '../../core';
-import { Camera } from '../../entities';
 import { GLPrimitiveType, ShaderUniformsEnum } from '../../enums';
 import { RendererBehaviour } from './renderer-behaviour';
 import { SceneUniforms } from '../../core/render/scene-uniforms';
@@ -96,7 +95,6 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     shader.hold();
     try {
       this.getWorldMatrixLocations();
-      shader.setMat4(ShaderUniformsEnum.U_VIEW_MATRIX, Camera.mainCamera.viewMatrix);
       SceneUniforms.send(this._gl, shader, this);
       this.setShaderVariables();
       super.draw();

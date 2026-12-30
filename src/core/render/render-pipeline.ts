@@ -11,6 +11,7 @@ import { DrawableBehaviour } from '../../behaviours/renderer/drawable-behaviour'
 import { LightsUBO } from "./lights-ubo";
 import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
+import { SceneUniforms } from "./scene-uniforms";
 
 import { SHADOW_BUDGET, ShadowFilter, ShadowPlanner } from "./shadows";
 import { AntiAliasing, CloudQuality, EngineQuality, PostQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
@@ -563,7 +564,7 @@ export class RenderPipeline extends JsonSerializable {
     const sky = probe ? frame.skybox[0]?.getBehaviour(RendererBehaviour)?.shader : null;
     if (sky instanceof SkyboxShader) sky.withoutSunDisc = true;
     try {
-      this._geometryPass.execute(this.scene, ctx);
+      SceneUniforms.during(() => this._geometryPass.execute(this.scene, ctx));
     } finally {
       if (sky instanceof SkyboxShader) sky.withoutSunDisc = false;
     }

@@ -5,6 +5,8 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import { Camera, FrameDataBuilder, LitMaterial, LitShader, ProgramState, RendererBehaviour, RenderLayer, Scene, SceneEntity, Sphere } from '../src';
+import { SceneFog } from '../src/core/scene-fog';
+import { SceneUniforms } from '../src/core/render/scene-uniforms';
 import { VertexArray } from '../src/core/render/vertex-array';
 import { giveProgram } from './give-program';
 
@@ -28,6 +30,81 @@ describe('ProgramState', () => {
     expect([state.changes('v', v), state.changes('v', v)]).toEqual([true, false]);
     v[2] = 0.4; // the same array, changed in place
     expect([state.changes('v', v), state.changes('v', new Float32Array(v))]).toEqual([true, false]);
+  });
+});
+
+describe('the scene\'s uniforms', () => {
+  const fogOf = (density: number) => Object.assign(new SceneFog(), { enabled: true, density });
+  const setUp = async () => {
+    const sent: [string, unknown][] = [];
+    const note = (at: { name: string }, value: unknown) => sent.push([at.name, value]);
+    const gl = new Proxy({
+      getUniformLocation: (_p: object, name: string) => ({ name }), uniform1f: note, uniform1i: note,
+    } as Record<string, unknown>, { get: (t, k: string) => (k in t ? t[k] : /^[A-Z_0-9]+$/.test(k) ? 1 : () => null) }) as unknown as WebGL2RenderingContext;
+    Camera.setMainCamera(new Camera());
+    const program = {}, shaders = [0, 1].map(() => { const s = new LitShader(gl, new LitMaterial()); giveProgram(s, undefined, program); return s; });
+    const fog = fogOf(0.5), draw = (shader: LitShader, of = fog) => {
+      sent.length = 0;
+      shader.use();
+      SceneUniforms.send(gl, shader, { fog: of, receiveShadows: true, readsScene: false, reflectionPoint: () => [0, 0, 0] });
+      return sent.filter(([name]) => /fog/i.test(name)).map(([name]) => name);
+    };
+    return { shaders, fog, draw, last: (name: string) => sent.filter((s) => s[0] === name).at(-1)?.[1] };
+  };
+
+  it('reach a program once in a view, for all the shaders that share it, and again in the next', async () => {
+    const { shaders: [a, b], fog, draw, last } = await setUp();
+    SceneUniforms.during(() => {
+      expect(draw(a)).toContain('u_FogDensity');
+      fog.density = 0.7; // too late for this view
+      expect([draw(b), draw(a)]).toEqual([[], []]);
+    });
+    SceneUniforms.during(() => {
+      expect(draw(b)).toEqual(['u_FogDensity']);
+      expect(last('u_FogDensity')).toBe(0.7);
+    });
+  });
+
+  it('are sent at once when the scene is another one, and outside of any view', async () => {
+    const { shaders: [a], fog, draw, last } = await setUp();
+    SceneUniforms.during(() => {
+      draw(a);
+      draw(a, fogOf(0.2));
+      expect(last('u_FogDensity')).toBe(0.2);
+    });
+    draw(a);
+    fog.density = 0.9;
+    draw(a);
+    expect(last('u_FogDensity')).toBe(0.9);
+  });
+
+  it('come back after something drawn without fog turned it off for itself', async () => {
+    const { shaders: [a, b], draw, last } = await setUp();
+    SceneUniforms.during(() => {
+      draw(a);
+      a.setInt('u_fogEnabled', 0);
+      draw(b);
+      expect(last('u_fogEnabled')).toBe(1);
+    });
+  });
+});
+
+describe('a shader held for a draw', () => {
+  it('takes up its program once, and again after another took it', () => {
+    const useProgram = vi.fn(), gl = new Proxy({ useProgram } as Record<string, unknown>, { get: (t, k: string) => (k in t ? t[k] : () => null) }) as unknown as WebGL2RenderingContext;
+    const [a, b] = [0, 1].map(() => { const s = new LitShader(gl, new LitMaterial()); giveProgram(s); return s; });
+    a.hold();
+    a.use();
+    a.use();
+    expect(useProgram).toHaveBeenCalledTimes(1);
+    b.use();
+    a.use();
+    expect(useProgram).toHaveBeenCalledTimes(3);
+    a.hold();
+    a.letGo();
+    useProgram.mockClear();
+    a.use();
+    expect(useProgram).toHaveBeenCalledTimes(1);
   });
 });
 
