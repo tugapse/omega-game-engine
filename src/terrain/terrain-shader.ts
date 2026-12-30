@@ -134,7 +134,7 @@ export class TerrainShader extends LitShader {
     this.setVec4Array('u_layerSlope', u.slope);
     this.setVec4Array('u_layerTint', u.tint);
     this.setFloat('u_heightBlend', m.heightBlend);
-    this.setFloat('u_macroVariation', m.macroVariation);
+    this.setFloat('u_macroVariation', m.guide ? 0 : m.macroVariation);
     this.setFloat('u_terrainBaseY', this.baseY);
     this.setVec4Array('u_brush', m.brush);
     this.setFloat('u_detailDistance', Math.max(EngineQuality.terrainDetailDistance, 1));

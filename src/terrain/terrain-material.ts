@@ -1,6 +1,7 @@
 // The terrain's material: its layers (textures and rules) and how they blend.
 // One material is shared by every chunk; its textures live in two texture
 // arrays (colours and normals), made once per WebGL context.
+import { MEASURE_GRID_METRES } from './measure-grid';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import type { LoadedImage } from '../core/resources/resource-loader';
 import { Resources } from '../core/resources/resources';
@@ -16,6 +17,15 @@ import { GroundTexture, GroundTextures } from './terrain-textures';
  * @type {Map<string, GroundTexture>}
  */
 const generated = new Map<string, GroundTexture>();
+
+/** The textures of every layer. */
+export interface TerrainTextures {
+  albedo: TextureArray;
+  normal: TextureArray;
+}
+
+/** Texels along the guide's grid: its numbers are read from afar. */
+const GUIDE_SIZE = 1024;
 
 /**
  * Represents the material properties for terrain rendering, inheriting from LitMaterial.
@@ -54,6 +64,10 @@ export class TerrainMaterial extends LitMaterial {
    */
   public brush: [number, number, number, number] = [0, 0, 0, 0];
   /**
+   * Shows a grid with its metres in place of the layers: a guide for whoever makes the scene. Not saved, so never in a game.
+   */
+  public guide = false;
+  /**
    * @property {Float32Array} biomeLayers A per-layer vec4 array indicating where each biome allows the rules to place it (Biomes.packLayers). Set by terrain from its biomes; not saved.
    */
   public biomeLayers: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS * 4).fill(1);
@@ -76,6 +90,10 @@ export class TerrainMaterial extends LitMaterial {
    * @private
    */
   private arrays = new Map<WebGL2RenderingContext, { version: number; albedo: TextureArray; normal: TextureArray }>();
+  /** The grid of the guide, per context: one texture for every layer. */
+  private guides = new Map<WebGL2RenderingContext, TerrainTextures>();
+  /** What the layers are while the guide shows. */
+  private guidePacked: { count: number; data: ReturnType<typeof TerrainLayers.packUniforms> } | null = null;
   /**
    * Stores the packed uniform data for the shader, cached based on the material version.
    * @private
@@ -88,7 +106,7 @@ export class TerrainMaterial extends LitMaterial {
    */
   constructor() {
     super();
-    this._serializationIgnoreKeys.push('arrays', 'packed', 'textureVersion', 'version', 'brush', 'biomeLayers');
+    this._serializationIgnoreKeys.push('arrays', 'packed', 'textureVersion', 'version', 'brush', 'biomeLayers', 'guide', 'guides', 'guidePacked');
   }
 
   /**
@@ -106,6 +124,7 @@ export class TerrainMaterial extends LitMaterial {
    * @returns {ReturnType<typeof TerrainLayers.packUniforms>} The packed uniform data.
    */
   uniforms(): ReturnType<typeof TerrainLayers.packUniforms> {
+    if (this.guide) return this.guideUniforms();
     if (!this.packed || this.packed.version !== this.version) this.packed = { version: this.version, data: TerrainLayers.packUniforms(this.layers) };
     return this.packed.data;
   }
@@ -115,7 +134,8 @@ export class TerrainMaterial extends LitMaterial {
    * @param {WebGL2RenderingContext} gl The WebGL context.
    * @returns {{ albedo: TextureArray; normal: TextureArray }} An object containing the albedo and normal texture arrays.
    */
-  textures(gl: WebGL2RenderingContext): { albedo: TextureArray; normal: TextureArray } {
+  textures(gl: WebGL2RenderingContext): TerrainTextures {
+    if (this.guide) return this.guideTextures(gl);
     let t = this.arrays.get(gl);
     if (t && t.version === this.textureVersion) return t;
     t?.albedo.destroy();
@@ -135,6 +155,31 @@ export class TerrainMaterial extends LitMaterial {
     normal.generateMipmaps();
     t = { version: this.textureVersion, albedo, normal };
     this.arrays.set(gl, t);
+    return t;
+  }
+
+  /** Every layer keeps where its rules place it, and looks like the grid. */
+  private guideUniforms(): ReturnType<typeof TerrainLayers.packUniforms> {
+    const count = this.layers.length;
+    if (this.guidePacked?.count !== count) {
+      const grid = TerrainLayers.make('', 'grid', { tiling: MEASURE_GRID_METRES });
+      this.guidePacked = { count, data: TerrainLayers.packUniforms(this.layers.map(() => grid)) };
+    }
+    return this.guidePacked.data;
+  }
+
+  /** One texture: an array gives its last to the layers past it. */
+  private guideTextures(gl: WebGL2RenderingContext): TerrainTextures {
+    let t = this.guides.get(gl);
+    if (!t) {
+      const grid = TerrainMaterial.groundTexture('grid', GUIDE_SIZE);
+      t = { albedo: new TextureArray(gl, GUIDE_SIZE, 1), normal: new TextureArray(gl, GUIDE_SIZE, 1) };
+      t.albedo.setLayer(0, grid.albedo);
+      t.normal.setLayer(0, grid.normal);
+      t.albedo.generateMipmaps();
+      t.normal.generateMipmaps();
+      this.guides.set(gl, t);
+    }
     return t;
   }
 

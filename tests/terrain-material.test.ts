@@ -70,3 +70,20 @@ describe('TerrainMaterial', () => {
     expect(back.heightBlend).toBe(0.5);
   });
 });
+
+describe('the guide of a terrain', () => {
+  it('gives every layer the metres of the grid, and the layers come back', () => {
+    const m = new TerrainMaterial(), before = [...m.uniforms().tiling];
+    m.guide = true;
+    for (let i = 0; i < m.layers.length; i++) expect(m.uniforms().tiling[i * 4]).toBe(10);
+    m.guide = false;
+    expect([...m.uniforms().tiling]).toEqual(before);
+  });
+
+  it('is not saved', () => {
+    const m = new TerrainMaterial();
+    m.guide = true;
+    expect(Object.keys(m.toJsonObject())).not.toContain('guide');
+    expect(m.toJsonObject()['layers']).toHaveLength(4);
+  });
+});

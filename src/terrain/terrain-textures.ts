@@ -11,9 +11,9 @@ export type GroundKind = 'grass' | 'dirt' | 'rock' | 'snow' | 'sand' | 'gravel' 
 
 /**
  * @type {GroundKind[]}
- * @description List of all available ground texture kinds.
+ * @description The grounds a layer is offered. The grid is not one of them: it is a guide (TerrainMaterial.guide).
  */
-export const GROUND_KINDS: GroundKind[] = ['grass', 'dirt', 'rock', 'snow', 'sand', 'gravel', 'grid'];
+export const GROUND_KINDS: GroundKind[] = ['grass', 'dirt', 'rock', 'snow', 'sand', 'gravel'];
 
 /**
  * @interface GroundTexture
