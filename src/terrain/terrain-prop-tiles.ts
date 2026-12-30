@@ -12,6 +12,7 @@ import { Noise2D } from './terrain-noise';
 import { ENTRY_VARIANTS, TerrainPropEntry } from './terrain-prop-entries';
 import { Smooth } from '../core/smooth';
 import { SeededRandom } from '../core/seeded-random';
+import { PaintedKinds } from './painted-kinds';
 import { PlantChannels } from './plant-channels';
 import { PropEntries } from './prop-entries';
 
@@ -90,13 +91,18 @@ export class PropTiles {
         if (!c || c.holeAtLocal(x - c.originX, z - c.originZ)) continue;
         const h = c.heightAtLocal(x - c.originX, z - c.originZ);
         if (o.water !== null && h < o.water + o.shore) continue;
+        // Between the samples a little is left outside what was painted.
+        if (!o.fill && grid.plantsAt(x, z, o.channel) <= 0) continue;
+        const only = PaintedKinds.chosen(grid.plantKindAt(x, z, o.channel), entries);
         let best = 0;
         for (let k = 0; k < entries.length; k++) best = Math.max(best, (fits[k] = PropTiles.readFit(grid2, k, (i + r1) * cell, (j + r2) * cell)));
+        // One painted by itself: only that one, whatever the ground is.
+        if (only >= 0) best = fits[only] = grid.plantsAt(x, z, o.channel);
         if (best <= 0) continue;
         let keep = best;
         if (o.clusters > 0) keep *= 1 - o.clusters + o.clusters * Smooth.clamp01(0.5 + patches.get(x / 9, z / 9) * 1.3) * 1.6;
         if (r0 >= keep * 1.15) continue;
-        const k = PropEntries.pick(fits, entries, r6);
+        const k = only >= 0 ? only : PropEntries.pick(fits, entries, r6);
         if (k < 0) continue;
         const [lo, hi] = entries[k].size;
         const t = o.smallMostly ? Math.pow(r3, 2.2) : r3;

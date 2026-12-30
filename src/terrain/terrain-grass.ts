@@ -19,6 +19,7 @@ import { Camera } from '../entities/camera';
 import { LitMaterial } from '../materials/lit-material';
 import { TerrainBehaviour } from './terrain-behaviour';
 import { BUILTIN_PROP, PropLibrary, TerrainPropEntry } from './terrain-prop-entries';
+import { MarkedKind, PaintedKinds } from './painted-kinds';
 import { PropTiles } from './terrain-prop-tiles';
 import { BLADE_LEVELS, CARPET_PATCH, GrassBlades } from './grass/grass-blades';
 import { GrassField, GrassPart } from './grass/grass-field';
@@ -33,7 +34,7 @@ import { PropEntries } from './prop-entries';
 import { Biomes } from './terrain-biomes';
 
 /** A kind of grass: its tuft's shape, its size, its colours and its share where kinds mix. */
-export interface GrassKind {
+export interface GrassKind extends MarkedKind {
   name: string;
   tuft: GrassTuftOptions;
   /** A tuft's height and width (m). */
@@ -60,7 +61,7 @@ export interface GrassKind {
 }
 
 /** A kind ready to draw: its mesh at every distance, or its levels of detail. */
-interface DrawnKind { mesh: MeshData | null; levels: GrassLevel[]; dress: GrassDress; height: number; width: number; weight: number; layers?: number[] }
+interface DrawnKind extends MarkedKind { mesh: MeshData | null; levels: GrassLevel[]; dress: GrassDress; height: number; width: number; weight: number; layers?: number[] }
 
 /** The dry blades of a kind that does not tell. */
 const DRY_BLADES = 0.07;
@@ -285,7 +286,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
       return;
     }
     this.drawnKinds = this.kinds.map((k) => ({
-      mesh: k.blade ? null : GrassTiles.tuft(k.tuft), levels: k.blade ? TerrainGrassBehaviour.levels(k, k.blade) : [], height: k.height, width: k.width, weight: k.weight, layers: k.layers,
+      mesh: k.blade ? null : GrassTiles.tuft(k.tuft), levels: k.blade ? TerrainGrassBehaviour.levels(k, k.blade) : [], height: k.height, width: k.width, weight: k.weight, layers: k.layers, mark: k.mark,
       dress: TerrainGrassBehaviour.dress(k.color, Math.max(0.001, k.tipShade), [k.tipColor[0], k.tipColor[1], k.tipColor[2], k.tipAmount], k.dry),
     }));
   }
@@ -326,10 +327,10 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   private makeGroup(terrain: TerrainBehaviour, tx: number, tz: number, density: number, radius: number, { kinds, layers }: KindGroup<DrawnKind>, seed: number): GrassPart[] {
     const single = kinds.length === 1;
     const { data, count } = GrassTiles.create(terrain.grid, tx, tz, this.tile, (x, z, out) => Biomes.cover(terrain, x, z, out, 'grass'), {
-      seed, density, layers, water: this.water, fill: this.autoFill,
+      seed, density, layers, water: this.water, fill: this.autoFill, kinds: { here: kinds, all: this.drawnKinds },
       height: single ? kinds[0].height : 1, width: single ? kinds[0].width : 1,
     });
-    const groups = single ? [{ data, count }] : GrassTiles.split(data, count, kinds, seed, this.patches);
+    const groups = single ? [{ data, count }] : GrassTiles.split(data, count, kinds, seed, this.patches, (x, z) => PaintedKinds.chosen(terrain.grid.plantKindAt(x, z, GRASS_CHANNEL), kinds));
     return groups.flatMap((g, k) => (g.count ? [this.kindPart(terrain, kinds[k], g.data, g.count, radius, this.groundAt(terrain, tx, tz, this.tile, layers))] : []));
   }
 

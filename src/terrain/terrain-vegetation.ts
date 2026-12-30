@@ -391,7 +391,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     if (!enabled.length) return (this.scattered = this.species);
     const builtins = BuiltinTrees.species();
     this.scattered = enabled.map((e) => {
-      const rules = { weight: e.weight, heights: e.heights, fade: e.heights ? 6 : undefined, maxSlope: e.slope, scale: e.size };
+      const rules = { mark: e.mark, weight: e.weight, heights: e.heights, fade: e.heights ? 6 : undefined, maxSlope: e.slope, scale: e.size };
       if (e.asset.startsWith(BUILTIN_PROP)) {
         const b = builtins[BUILTIN_TREES[e.asset.slice(BUILTIN_PROP.length)] ?? 1];
         return { ...b, ...rules, heights: e.heights ?? b.heights, fade: e.heights ? 6 : b.fade, layers: e.layers.length ? e.layers : b.layers };

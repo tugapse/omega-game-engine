@@ -148,6 +148,17 @@ describe('TerrainBehaviour plants and relief', () => {
     expect(back.grid.get(0, 0)!.plants![1]).toBe(PLANTS_NEUTRAL);
   });
 
+  it('saves which ones were painted, and clears them with their channel', () => {
+    const t = terrain();
+    t.paintPlantsAt('trees', vec3.fromValues(20, 5, 20), brush, 1, 'draw', 7);
+    t.paintPlantsAt('grass', vec3.fromValues(20, 5, 20), brush, 1, 'draw');
+    const back = terrain();
+    back.loadChunks(JSON.parse(JSON.stringify(t.saveChunks())));
+    expect([0, 1].map((k) => back.grid.plantKindAt(20, 20, k))).toEqual([7, 0]);
+    back.clearPlants('trees');
+    expect(back.saveChunks()[0].plantKinds).toBeUndefined();
+  });
+
   it('paints stones and rocks on channels of their own, and loads the older two-channel masks', () => {
     const t = terrain();
     t.paintPlantsAt('rocks', vec3.fromValues(20, 5, 20), brush, 1, 'draw');

@@ -14,10 +14,15 @@
 - The wind, the darker foot, the fade and the other parts of an `InstancedMeshRendererBehaviour` may change after it started.
 
 - New grass (`TerrainGrassBehaviour`) starts with the Meadow kind and 8 tufts a square metre, and the grass presets have thin blades. Grass saved in scenes keeps its kinds, density and shape. `EngineQuality`'s grass densities went up to match.
-- The generated grass ground is drawn as blades lying over each other.
+- The generated grounds are drawn as they are seen from above: blades of grass, stones one by one on gravel, clods and pebbles on dirt, broken beds on rock, ripples and grains on sand. Steep ground shows its relief too: the normal maps are seen from the sides, as the colours were.
 
 ### Added
 
+- Rocks and stones from props that tell their size (`PropBinHeader.metres`) are that big on a terrain, whatever the size of the outcrop: a boulder as tall as a person or a cliff. They sit on the lowest ground under them and do not stand inside each other. Props baked without it are sized as before.
+- Collision `hull` in a baked prop's header: the convex hull of its simplest mesh (`PropHull`). The rocks of outcrops collide near the camera (`TerrainOutcropsBehaviour.colliderReach`, 40 m).
+- Rocks are meshes at any distance, never crossed planes with pictures of them as trees are: on a wall those were seen from the side. `TerrainOutcropsBehaviour.impostors` is gone.
+- Two more generated grounds, `forest` (fallen leaves and needles) and `cobble`.
+- One tree, grass or rock can be painted by itself: `paintPlantsAt` takes the `mark` of an entry or of a kind of grass, and only that one grows there, whatever the ground is (`PaintedKinds`, `TerrainChunkData.plantKinds`). An entry with `weight` 0 grows only where it is painted. A library holds up to 16 entries.
 - Grass that covers its ground: `GrassKind.blade` is a blade's width in metres. Such kinds have three levels of detail (many tufts in front of the camera, fewer and wider blades further away), stand on the slope, take the ground's colour at their foot, differ in height and tone over some metres, glow against the sun and shrink away at the edge of the grass.
 - `GrassKind.layers`: the terrain layers a kind of grass grows on, in place of the grass's own, for a low lawn on one and a meadow on another. `GrassKind.dry`: how many of its blades are dry. New kind Lawn.
 - Grass props that say how tall they are (`PropBinHeader.metres`) are drawn as the terrain's own blades: at that height, with their levels of detail over the grass's radius, on the slope and in the colour of their ground. `PropBinHeader.tint` is their average colour, which the short grass around them takes. Props baked before are drawn as they were.
@@ -41,6 +46,12 @@
 
 ### Fixed
 
+- The behaviours of a scene's main camera ran twice a frame in a game, so a camera's script moved at twice its speed.
+- Outcrops lie along the hillside, as they were meant to: they ran down it, with their narrow side out of the slope.
+- Rocks of a terrain's library appear as soon as their props load: the ground made before that stayed without them.
+- Steep ground of terrains keeps the texture it has from its sides at any distance: past the detail distance it was drawn from above, in streaks.
+- Outcrops: rocks with a size of their own stand one over another on a wall, and all of an outcrop is of the kind painted where it is.
+- Textures of glTF models repeat, or do what the file says, instead of being mirrored, which lit the relief of every other tile from the wrong side. Import a model again for it.
 - Renderers free their buffers when they are destroyed or get another mesh.
 - Destroying a `LitShader` destroyed the textures of its material, also those that others were drawing with, such as the built-in white.
 - A shader that does not compile after a change goes on drawing with the program it had.

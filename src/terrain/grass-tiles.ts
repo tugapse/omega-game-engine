@@ -4,6 +4,7 @@ import { INSTANCE_FLOATS, Instancing } from '../core/render/instancing';
 import { TerrainGrid } from './terrain-data';
 import { Noise2D } from './terrain-noise';
 import { SeededRandom } from '../core/seeded-random';
+import { MarkedKind, PaintedKinds } from './painted-kinds';
 import { PlantChannels } from './plant-channels';
 import { GrassKind } from './terrain-grass';
 
@@ -56,6 +57,8 @@ export interface GrassOptions {
   width: number;
   /** The water's level (terrain space) or null: no grass under it. */
   water: number | null;
+  /** The kinds that grow here, and all of them: where another one was painted by itself, none of these do. */
+  kinds?: { here: readonly MarkedKind[]; all: readonly MarkedKind[] };
   /** Grow on the grass layers (true), or only where grass is painted in (false). */
   fill: boolean;
 }
@@ -180,6 +183,9 @@ export class GrassTiles {
         if (!c || c.holeAtLocal(x - c.originX, z - c.originZ)) continue;
         const h = c.heightAtLocal(x - c.originX, z - c.originZ);
         if (o.water !== null && h < o.water + 0.1) continue;
+        // Between the samples a little is left outside what was painted.
+        if (!o.fill && grid.plantsAt(x, z, GRASS_CHANNEL) <= 0) continue;
+        if (o.kinds && GrassTiles.isOthers(grid.plantKindAt(x, z, GRASS_CHANNEL), o.kinds)) continue;
         const fit = fitAt((i + r1) * cell, (j + r2) * cell);
         if (r0 >= fit * 1.15) continue;
         const scale = (0.7 + r3 * 0.6) * (0.6 + 0.4 * Math.min(fit * 1.3, 1));
@@ -195,6 +201,11 @@ export class GrassTiles {
       data.set(tmp, k * INSTANCE_FLOATS);
     }
     return { data, count };
+  }
+
+  /** Whether a mark is that of a kind which does not grow here. */
+  private static isOthers(mark: number, { here, all }: NonNullable<GrassOptions['kinds']>): boolean {
+    return !!mark && PaintedKinds.chosen(mark, here) < 0 && PaintedKinds.chosen(mark, all) >= 0;
   }
 
   /**
@@ -220,9 +231,10 @@ export class GrassTiles {
    * @param kinds Array of GrassKind definitions to split among.
    * @param seed The seed for noise generation.
    * @param patches Controls patchiness (0=even mix, 1=clear patches).
+   * @param painted The kind painted by itself at a place, or -1.
    * @returns {Array<{ data: Float32Array; count: number }>} An array where each element contains the data and count for one grass kind.
    */
-  static split(data: Float32Array, count: number, kinds: { weight: number; height: number; width: number }[], seed = 1, patches = 0.7): { data: Float32Array; count: number }[] {
+  static split(data: Float32Array, count: number, kinds: { weight: number; height: number; width: number }[], seed = 1, patches = 0.7, painted: (x: number, z: number) => number = () => -1): { data: Float32Array; count: number }[] {
     const out = kinds.map(() => ({ data: new Float32Array(count * INSTANCE_FLOATS), count: 0 }));
     if (!kinds.length) return out;
     const noises = kinds.map((_, k) => new Noise2D(seed * 31 + k * 977 + 7));
@@ -237,7 +249,9 @@ export class GrassTiles {
       }
       // A number from the tuft's place, so it keeps its kind.
       let pick = (((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1) + 1) % 1 * total, k = 0;
-      if (total <= 0) { k = 0; } else for (; k < kinds.length - 1; k++) { pick -= shares[k]; if (pick < 0) break; }
+      const only = painted(x, z);
+      if (only >= 0) k = only;
+      else if (total > 0) for (; k < kinds.length - 1; k++) { pick -= shares[k]; if (pick < 0) break; }
       const o = out[k], k1 = o.count * INSTANCE_FLOATS;
       o.data.set(data.subarray(k0, k0 + INSTANCE_FLOATS), k1);
       o.data[k1 + 4] *= kinds[k].width;

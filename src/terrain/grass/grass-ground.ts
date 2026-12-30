@@ -7,7 +7,7 @@ import { Noise2D } from '../terrain-noise';
 
 type Rgb = readonly [number, number, number];
 
-const DEEP: Rgb = [0.15, 0.22, 0.07], LOW: Rgb = [0.19, 0.29, 0.085], HIGH: Rgb = [0.31, 0.45, 0.145], STRAW: Rgb = [0.42, 0.42, 0.2];
+const DEEP: Rgb = [0.15, 0.185, 0.085], LOW: Rgb = [0.2, 0.25, 0.115], HIGH: Rgb = [0.345, 0.405, 0.195], STRAW: Rgb = [0.45, 0.42, 0.25];
 /** Blades for each texel, their length and half width as parts of the side: 16 cm and 7 mm on a side of 5 m. */
 const BLADES = 0.3, LENGTH = 0.032, HALF_WIDTH = 0.0014;
 

@@ -95,6 +95,8 @@ export interface ModelImage {
   data?: Uint8Array;
   /** Path of an external image file, relative to the model file. Optional. */
   path?: string;
+  /** How its textures go on past their edges, across and up (WebGL's numbers); the engine's own way when the file does not tell. */
+  wrap?: [number, number];
 }
 
 /**

@@ -15,13 +15,14 @@ import { TerrainChunkData, TerrainGrid } from './terrain-data';
 import { Noise2D } from './terrain-noise';
 import { Smooth } from '../core/smooth';
 import { SeededRandom } from '../core/seeded-random';
+import { MarkedKind, PaintedKinds } from './painted-kinds';
 import { PlantChannels } from './plant-channels';
 
 /**
  * @interface ScatterSpecies
  * @description Defines the criteria and properties for a specific plant species.
  */
-export interface ScatterSpecies {
+export interface ScatterSpecies extends MarkedKind {
   /** The layers (indices) it grows on: it grows as much as they cover the ground. */
   layers: number[];
   /** How common it is beside the others that could grow there (1 by default). */
@@ -145,6 +146,7 @@ export class TerrainScatter {
         cover(x, z, weights);
         // Trees painted in (towards 1) or out (towards -1) over what the layers give.
         const painted = c.plantsAtLocal(x - c.originX, z - c.originZ, 0);
+        const only = painted > 0 ? PaintedKinds.chosen(c.plantKindAtLocal(x - c.originX, z - c.originZ, 0), species) : -1;
         let best = 0, total = 0;
         species.forEach((s, k) => {
           const fit = o.fill ? TerrainScatter.fit(s, weights, h, slope) : 0;
@@ -152,14 +154,16 @@ export class TerrainScatter {
           best = Math.max(best, fits[k]);
           total += fits[k] * (s.weight ?? 1);
         });
+        // One painted by itself: only that one, whatever the ground is.
+        if (only >= 0) best = total = fits[only] = painted;
         if (total <= 0) continue;
         const wild = o.woods > 0 ? o.open + (1 - o.open) * Smooth.step(-0.1, 0.35, woods.get(x / o.woods, z / o.woods)) : 1;
         // Painted-in trees are a wood of their own.
         const wood = painted > 0 ? PlantChannels.fit(wild, painted) : wild;
         if (r0 >= best * wood * o.density * 1.6) continue;
         // Which species: by how well each fits, times how common it is.
-        let pick = r3 * total, k = 0;
-        for (; k < species.length - 1; k++) {
+        let pick = r3 * total, k = Math.max(only, 0);
+        if (only < 0) for (; k < species.length - 1; k++) {
           pick -= fits[k] * (species[k].weight ?? 1);
           if (pick < 0) break;
         }

@@ -309,9 +309,9 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
    */
   private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number, enabled: TerrainPropEntry[]): PebbleTile {
     const sets = enabled.map((e) => (e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)));
-    // Built-in stones and props are PROP_METRES.stone across at size 1.
+    // Built-in stones, and props that do not tell their size, are PROP_METRES.stone across at size 1.
     const rules = enabled.map((e, k) => {
-      const scaled = PropEntries.scaled(e, sets[k] ? PropEntries.unit(sets[k], PROP_METRES.stone, 'width') : PROP_METRES.stone);
+      const scaled = PropEntries.scaled(e, sets[k] ? PropEntries.ofStone(sets[k]) : PROP_METRES.stone);
       return scaled.slope === undefined ? { ...scaled, slope: this.maxSlope } : scaled;
     });
     const groups = PropTiles.create(terrain.grid, tx, tz, this.tile, (x, z, out) => Biomes.cover(terrain, x, z, out, 'grass'), rules, this.layers, {
