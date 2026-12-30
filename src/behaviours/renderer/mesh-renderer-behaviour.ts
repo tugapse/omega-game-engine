@@ -1,6 +1,5 @@
 import { vec3 } from 'gl-matrix';
 import { SceneFog } from '../../core';
-import { Camera } from '../../entities';
 import { GLPrimitiveType, ShaderUniformsEnum } from '../../enums';
 import { RendererBehaviour } from './renderer-behaviour';
 import { SceneUniforms } from '../../core/render/scene-uniforms';
@@ -93,16 +92,15 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     // A mesh from a model file may still be loading.
     const shader = this.mesh?.meshData ? this.readyShader() : null;
     if (!shader) return;
-    shader.use();
-
-    this.getWorldMatrixLocations();
-
-    const viewMatrix = Camera.mainCamera.viewMatrix;
-    shader.setMat4(ShaderUniformsEnum.U_VIEW_MATRIX, viewMatrix);
-
-    SceneUniforms.send(this._gl, shader, this);
-    this.setShaderVariables();
-    super.draw();
+    shader.hold();
+    try {
+      this.getWorldMatrixLocations();
+      SceneUniforms.send(this._gl, shader, this);
+      this.setShaderVariables();
+      super.draw();
+    } finally {
+      shader.letGo();
+    }
   }
 
   /** The point whose reflection probe it uses: the middle of its mesh. */

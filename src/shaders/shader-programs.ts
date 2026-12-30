@@ -1,6 +1,6 @@
 import { LoadingWork } from '../core/loading/loading-work';
 import { ProgramQueue } from '../core/loading/program-queue';
-import { UniformNames } from '../core/render/program-state';
+import { ProgramState, UniformNames } from '../core/render/program-state';
 import { ProgramLinker } from './program-linker';
 import type { ShaderStages } from './shader-code';
 import { ShaderVariant } from './shader-variant';
@@ -22,6 +22,8 @@ export interface ProgramSlot {
   shared: boolean;
   /** The uniforms its shader has set in it. */
   readonly uniforms: UniformNames;
+  /** What is known of its program; asked for on every draw. */
+  state?: { program: WebGLProgram; of: ProgramState };
   building: Promise<boolean> | null;
   /** Something changed while it was being made. */
   again: boolean;
@@ -39,6 +41,14 @@ export class ShaderPrograms {
   /** The one that uniforms and draws go to. */
   get current(): ProgramSlot | null {
     return this._current;
+  }
+
+  /** What is known of the program in use. */
+  get currentState(): ProgramState | null {
+    const slot = this._current, program = slot?.program;
+    if (!program) return null;
+    if (slot.state?.program !== program) slot.state = { program, of: ProgramState.of(this.gl, program) };
+    return slot.state!.of;
   }
 
   /** How many are ready to draw. */
