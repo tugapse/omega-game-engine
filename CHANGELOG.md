@@ -17,6 +17,7 @@
 
 - Behaviours draw gizmos in the editor's Scene view: `onDrawGizmos(gizmos)` always, `onDrawGizmosSelected(gizmos)` while the entity or one it is inside of is selected. `GizmoHelper` has a colour, a matrix, lines, rays, arrows, circles, boxes, spheres, capsules, meshes, frustums and labels; `GizmoRenderer` draws them over a scene, faint where something hides them. A game never calls them.
 - Renderers: `sortOrder` (when it is drawn among the transparent ones), `writeColor` (off, only its depth is drawn: a depth prepass, or an unseen thing that hides others) and `depthOffsetFactor` / `depthOffsetUnits` (`polygonOffset`). They are saved and shown in the inspector, so effects made of several layers need no renderer of their own.
+- `'grid'`, a kind of ground for terrain layers that measures: a line each metre and the metres written, true at a tiling of `MEASURE_GRID_METRES` (10).
 - Textures of baked props with cut-out leaves have mipmaps that keep the leaves and their colour (`AlphaCoverage`): thin ones no longer vanish or darken with distance. Sunlight goes on round such leaves to their far side.
 - `PropBinHeader.metres`: a baked tree tells how tall it is at size 1; those that do not are 9 m, as before.
 - `PropRendererBehaviour`: one baked prop (`.prop.bin`) at an entity, away from any terrain, with its levels of detail, its wind and its shadow. A scene or prefab saves only the file it draws.
