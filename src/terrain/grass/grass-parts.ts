@@ -21,6 +21,8 @@ export interface GrassDress {
   material: LitMaterial;
   tipShade: number;
   tipColor: [number, number, number, number];
+  /** How many blades are dry (0 to 1). */
+  dry: number;
 }
 
 /** A mesh of blades and the distances (m) it is drawn between. */
@@ -99,7 +101,7 @@ export class BladeTufts implements GrassPart {
     this.levels.forEach((level, i) => {
       const on = near < level.to * (1 + LEVEL_JITTER) && far > level.from * (1 - LEVEL_JITTER);
       if (!on && !this.renderers[i]) return;
-      const r = this.renderers[i] ??= tufts(this.host, level.mesh, this.dress, this.data, this.count, { range: [level.from, level.to], edge: this.edge, ground });
+      const r = this.renderers[i] ??= tufts(this.host, level.mesh, this.dress, this.data, this.count, { range: [level.from, level.to], edge: this.edge, ground, dry: this.dress.dry });
       r.blades!.ground = ground;
       r.drawCount = on ? count : 0;
     });

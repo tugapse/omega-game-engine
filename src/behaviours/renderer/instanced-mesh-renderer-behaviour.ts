@@ -16,6 +16,8 @@ export interface BladesLook {
   edge: [number, number];
   /** The ground's colour at their foot (linear), and how much it changes over large patches. */
   ground: [number, number, number, number];
+  /** How many of the blades are dry (0 to 1). */
+  dry: number;
 }
 
 /**
@@ -198,6 +200,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     if (this.blades) {
       shader.setVec4('u_bladeRange', [...this.blades.range, ...this.blades.edge]);
       shader.setVec4('u_bladeGround', this.blades.ground);
+      shader.setFloat('u_bladeDry', this.blades.dry);
     }
     if (this.tipShade > 0) {
       shader.setFloat('u_tipShade', this.tipShade);

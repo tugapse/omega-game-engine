@@ -201,6 +201,20 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
   }
 
   /**
+   * The species of the plants that grew: `species`, or one for each enabled
+   * entry of the library. `ScatterItem.species` is an index into it. A prop's
+   * size is only known once its file is here: see `whenLoaded`.
+   */
+  get grown(): readonly VegetationSpecies[] {
+    return this.scattered;
+  }
+
+  /** Waits for the props of the library; `refresh` then plants them with their sizes. */
+  whenLoaded(): Promise<void> {
+    return this.library.ready(this.entries.filter((e) => e.enabled).map((e) => e.asset));
+  }
+
+  /**
    * Increments the species version, forcing a rebuild of all chunks on the next update cycle.
    */
   rebuild(): void {

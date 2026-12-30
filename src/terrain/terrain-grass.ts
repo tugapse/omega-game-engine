@@ -26,6 +26,7 @@ import { BladeTufts, GrassDress, GrassHost, GrassLevel, PlainTufts, PropTufts } 
 import { GrassPatches } from './grass/grass-patches';
 import { GrassSlope } from './grass/grass-slope';
 import { GroundTint } from './grass/ground-tint';
+import { KindGroup, KindGroups } from './grass/kind-groups';
 import { GRASS_CHANNEL, GRASS_DENSITY, GRASS_PRESETS, DEFAULT_GRASS, DEFAULT_TUFT, GrassTuftOptions, GrassTiles } from './grass-tiles';
 import { PropDraws } from './prop-draws';
 import { PropEntries } from './prop-entries';
@@ -52,11 +53,17 @@ export interface GrassKind {
   tipAmount: number;
   /** Its share beside the other kinds (any positive number). */
   weight: number;
+  /** The layers (indices) it grows on, in place of the grass's own: a lawn on one, a meadow on another. */
+  layers?: number[];
+  /** How many of its blades are dry (0 to 1): a few by default, better none on a lawn. Only for kinds with `blade`. */
+  dry?: number;
 }
 
 /** A kind ready to draw: its mesh at every distance, or its levels of detail. */
-interface DrawnKind { mesh: MeshData | null; levels: GrassLevel[]; dress: GrassDress; height: number; width: number; weight: number }
+interface DrawnKind { mesh: MeshData | null; levels: GrassLevel[]; dress: GrassDress; height: number; width: number; weight: number; layers?: number[] }
 
+/** The dry blades of a kind that does not tell. */
+const DRY_BLADES = 0.07;
 /** The carpet's patches a square metre, a tile's side (m) and how many more of its tiles are made a frame. */
 const CARPET = { density: 9, tile: 8, perFrame: 2 };
 /**
@@ -272,22 +279,22 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     this.kindsKey = key;
     this.carpetDress = null;
     if (!this.kinds.length) {
-      const dress: GrassDress = { material: this.material, tipShade: this.tipShade, tipColor: [0, 0, 0, 0] };
+      const dress: GrassDress = { material: this.material, tipShade: this.tipShade, tipColor: [0, 0, 0, 0], dry: 0 };
       this.drawnKinds = [{ mesh: this.mesh, levels: [], dress, height: this.height, width: this.width, weight: 1 }];
       return;
     }
     this.drawnKinds = this.kinds.map((k) => ({
-      mesh: k.blade ? null : GrassTiles.tuft(k.tuft), levels: k.blade ? TerrainGrassBehaviour.levels(k, k.blade) : [], height: k.height, width: k.width, weight: k.weight,
-      dress: TerrainGrassBehaviour.dress(k.color, Math.max(0.001, k.tipShade), [k.tipColor[0], k.tipColor[1], k.tipColor[2], k.tipAmount]),
+      mesh: k.blade ? null : GrassTiles.tuft(k.tuft), levels: k.blade ? TerrainGrassBehaviour.levels(k, k.blade) : [], height: k.height, width: k.width, weight: k.weight, layers: k.layers,
+      dress: TerrainGrassBehaviour.dress(k.color, Math.max(0.001, k.tipShade), [k.tipColor[0], k.tipColor[1], k.tipColor[2], k.tipAmount], k.dry),
     }));
   }
 
-  private static dress(color: readonly number[], tipShade: number, tipColor: GrassDress['tipColor']): GrassDress {
+  private static dress(color: readonly number[], tipShade: number, tipColor: GrassDress['tipColor'], dry = DRY_BLADES): GrassDress {
     const material = new LitMaterial();
     material.color = new Color(color[0], color[1], color[2], 1);
     material.specularStrength = 0.05;
     material.roughness = 0.9;
-    return { material, tipShade, tipColor };
+    return { material, tipShade, tipColor, dry };
   }
 
   /** A kind's meshes; the distances are those of a reach of 60 m, and `make` fits them to the grass's own. */
@@ -301,13 +308,18 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   private make(terrain: TerrainBehaviour, tx: number, tz: number, density: number, radius: number): GrassPart[] {
     const enabled = this.entries.filter((e) => e.enabled);
     if (enabled.length) return this.makeFromEntries(terrain, tx, tz, density, radius, enabled);
-    const kinds = this.drawnKinds, single = kinds.length === 1;
+    return KindGroups.of(this.drawnKinds, this.layers).flatMap((group, i) => this.makeGroup(terrain, tx, tz, density, radius, group, this.seed + i * 131));
+  }
+
+  /** The tufts of the kinds that grow over the same layers. */
+  private makeGroup(terrain: TerrainBehaviour, tx: number, tz: number, density: number, radius: number, { kinds, layers }: KindGroup<DrawnKind>, seed: number): GrassPart[] {
+    const single = kinds.length === 1;
     const { data, count } = GrassTiles.create(terrain.grid, tx, tz, this.tile, (x, z, out) => Biomes.cover(terrain, x, z, out, 'grass'), {
-      seed: this.seed, density, layers: this.layers, water: this.water, fill: this.autoFill,
+      seed, density, layers, water: this.water, fill: this.autoFill,
       height: single ? kinds[0].height : 1, width: single ? kinds[0].width : 1,
     });
-    const groups = single ? [{ data, count }] : GrassTiles.split(data, count, kinds, this.seed, this.patches);
-    return groups.flatMap((g, k) => (g.count ? [this.kindPart(terrain, kinds[k], g.data, g.count, radius, this.groundAt(terrain, tx, tz, this.tile))] : []));
+    const groups = single ? [{ data, count }] : GrassTiles.split(data, count, kinds, seed, this.patches);
+    return groups.flatMap((g, k) => (g.count ? [this.kindPart(terrain, kinds[k], g.data, g.count, radius, this.groundAt(terrain, tx, tz, this.tile, layers))] : []));
   }
 
   /** The short grass of a tile, in the colours of the kinds together. */
@@ -323,17 +335,18 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   }
 
   private dressCarpet(): GrassDress {
-    const kinds = this.drawnKinds, all = kinds.reduce((n, k) => n + k.weight, 0) || 1, mean = (of: (d: GrassDress) => number) => kinds.reduce((n, k) => n + of(k.dress) * k.weight, 0) / all;
+    // It grows on the grass's own layers, among the kinds that do.
+    const there = this.drawnKinds.filter((k) => !k.layers?.length), kinds = there.length ? there : this.drawnKinds, all = kinds.reduce((n, k) => n + k.weight, 0) || 1, mean = (of: (d: GrassDress) => number) => kinds.reduce((n, k) => n + of(k.dress) * k.weight, 0) / all;
     const color = [mean((d) => d.material.color.r), mean((d) => d.material.color.g), mean((d) => d.material.color.b)];
-    return TerrainGrassBehaviour.dress(color, 0.25, [mean((d) => d.tipColor[0]), mean((d) => d.tipColor[1]), mean((d) => d.tipColor[2]), mean((d) => d.tipColor[3]) * 0.5]);
+    return TerrainGrassBehaviour.dress(color, 0.25, [mean((d) => d.tipColor[0]), mean((d) => d.tipColor[1]), mean((d) => d.tipColor[2]), mean((d) => d.tipColor[3]) * 0.5], mean((d) => d.dry));
   }
 
   /** The colour of the ground of a tile, as its layers look when it is asked for. */
-  private groundAt(terrain: TerrainBehaviour, tx: number, tz: number, size: number): () => BladesLook['ground'] {
+  private groundAt(terrain: TerrainBehaviour, tx: number, tz: number, size: number, layers: readonly number[] = this.layers): () => BladesLook['ground'] {
     const m = terrain.material, sum = new Float32Array(8), one = new Float32Array(8);
     for (const [u, v] of [[0.5, 0.5], [0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]]) terrain.layerWeightsAt((tx + u) * size, (tz + v) * size, one).forEach((w, i) => { sum[i] += w; });
     // That of the grass's own layers where there are any: at an edge it is on them.
-    const own = sum.map((w, i) => (this.layers.includes(i) ? w : 0)), weights = own.some((w) => w > 0.05) ? own : sum;
+    const own = sum.map((w, i) => (layers.includes(i) ? w : 0)), weights = own.some((w) => w > 0.05) ? own : sum;
     let stamp = '', ground: BladesLook['ground'] = [0, 0, 0, 0];
     return () => {
       const now = m.groundStamp;

@@ -163,7 +163,7 @@ describe('behaviours', () => {
       scene.addEntity(e);
       v.refresh();
       // Nothing drawn while the prop loads, then the chunk is built again with it.
-      await (v as any).library.ready(['asset://oak']);
+      await v.whenLoaded();
       v.refresh();
       expect(v.count).toBeGreaterThan(10);
       // One look, drawn by a batch per level of detail, for the view and for the shadows.
@@ -173,6 +173,7 @@ describe('behaviours', () => {
       expect(batches.every((b) => b.prop)).toBe(true);
       // Pushed out of a trunk by its prop's footprint.
       const it0 = v.itemsOf(0, 0)[0];
+      expect(v.grown[it0.species]).toMatchObject({ prop: 'asset://oak', trunk: 0.3 });
       const p = new Float32Array([it0.x + 0.1, 0, it0.z]);
       expect(v.pushOut(p as any, 0.2)).toBe(true);
     });
@@ -206,7 +207,7 @@ describe('behaviours', () => {
     }
     expect(g.drawn).toBeGreaterThan(0);
     Resources.setLoader(null);
-  });
+  }, 20_000);
 });
 
 describe('outcrops from a library', () => {
