@@ -184,7 +184,7 @@ requestAnimationFrame(function frame(now) {
 | `Resources.for(gl)` | The `ResourceManager` of a WebGL context: textures, cubemaps, meshes, models and shaders, cached and shared. |
 | `DependencyManager` / `ObjectInstanciator` | The registry of classes by name, used to rebuild saved scenes (and by the editor to list behaviours). |
 
-Units: metres, seconds, degrees in the Euler API, and colours in linear 0–1 RGB (the pipeline encodes sRGB at the end, so `gl.clearColor` and the fog colour are linear too).
+Units: metres, seconds, degrees in the Euler API, and colours in linear 0–1 RGB (the pipeline encodes sRGB at the end, so the background given to `engine.render` and the fog colour are linear too).
 
 ## Guide
 

@@ -77,6 +77,9 @@ export enum ToneMapping {
   ACES = 2,
 }
 
+/** A colour in linear light: red, green, blue and how solid it is, from 0 to 1. */
+export type Background = readonly [r: number, g: number, b: number, a: number];
+
 /**
  * What a scene saves about its rendering. GPU objects (targets, textures,
  * shaders) are never saved: they are rebuilt from these settings.
@@ -266,6 +269,8 @@ export class RenderPipeline extends JsonSerializable {
   private readonly _sunRays = new SunRaysEffect();
   /** Post effects in order; disabled ones are skipped. */
   public readonly effects: PostEffect[] = [this._retro];
+  /** What shows where nothing is drawn (`Engine.render`). Null: the colour of the last `gl.clearColor`, slow to ask for. */
+  public background: Background | null = null;
   private _startTime = performance.now();
   /** Dynamic resolution: the factor applied on top of `settings.renderScale`. */
   private _dynamicFactor = 1;
@@ -280,7 +285,7 @@ export class RenderPipeline extends JsonSerializable {
   constructor(public override name: string = "Render Pipeline") {
     super("RenderPipeline");
     this._serializationIgnoreKeys.push(
-      'stats', 'ui', '_sky', '_probes', '_reflectionProbes',
+      'background', 'stats', 'ui', '_sky', '_probes', '_reflectionProbes',
       "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy", "_final", "_occlusion",
       "_passes", "_retro", "_underwater", "_sunRays", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
@@ -384,7 +389,7 @@ export class RenderPipeline extends JsonSerializable {
     if (!this.scene || !gl || !main || !this._copy) return;
 
     // The host cleared the canvas with its colour; the scene targets use the same.
-    const clearColor = Float32Array.from(gl.getParameter(gl.COLOR_CLEAR_VALUE) as Float32Array);
+    const clearColor = Float32Array.from(this.background ?? (gl.getParameter(gl.COLOR_CLEAR_VALUE) as Float32Array));
     const now = performance.now();
     const time = (now - this._startTime) / 1000;
     EngineQuality.current = this.settings;

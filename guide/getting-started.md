@@ -96,7 +96,7 @@ requestAnimationFrame(function frame(now) {
   const elapsed = Math.min((now - last) / 1000, 0.1); // seconds
   last = now;
   engine.update(elapsed);
-  engine.render();
+  engine.render([0.02, 0.03, 0.05, 1]); // the background
   InputFrame.clear(); // what was pressed in this frame is over
   requestAnimationFrame(frame);
 });
@@ -117,5 +117,5 @@ requestAnimationFrame(function frame(now) {
 - Distances are in metres, times in seconds, and angles in degrees. Up is +Y.
 - Colours go from 0 to 1, in linear light. `Colors` has named ones, such as `Colors.gold`.
 - The other pages take for granted the `gl`, `scene`, `engine`, `camera` and `addMesh` made here.
-- The background is the colour of `gl.clearColor`, until you add [a sky](sky-water-and-reflections.md).
+- The background is the colour given to `engine.render`, until you add [a sky](sky-water-and-reflections.md). Without one it is that of `gl.clearColor`, but asking for it makes every frame wait for the GPU.
 - With the Omega Editor you need none of this: it makes the page, the loop and the scene, and you write only [behaviours](behaviours.md).

@@ -23,6 +23,7 @@
   - Clouds with a volume are drawn over twice as many frames.
   - The species of a terrain's trees are worked out only when they change, and clouds no longer ask the GPU for its state.
   - Fog, cloud shadows and the view reach each program once in a view, not once for each thing drawn; a draw takes up its program once.
+  - `engine.render(background)` takes the background's colour. Without it each frame asks the GPU for that of `gl.clearColor` and waits: twice as many frames a second without the question on an RTX 4060.
 - With FXAA, a picture smaller than the screen (`renderScale`, dynamic resolution) is sharpened as it is stretched.
 
 ### Added

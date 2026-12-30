@@ -1,3 +1,4 @@
+import type { Background } from './core/render/render-pipeline';
 import { Scene } from './entities';
 import { DependencyManager, EngineEventManager } from './managers';
 import { InputFrame } from './core/input';
@@ -83,10 +84,15 @@ export class Engine {
 
   /**
    * Renders the current scene to the display surface.
+   * @param background What shows where nothing is drawn (linear r, g, b, a), as in `gl.clearColor`.
+   * Without it the scene takes the colour of the last `gl.clearColor`, which the browser has to ask the
+   * GPU's process for: every frame waits for that, up to half of its time on a fast GPU.
    * @returns {void}
    */
-  public render(): void {
-    this.scene?.draw();
+  public render(background?: Background): void {
+    if (!this.scene) return;
+    if (background) this.scene.renderPipeline.background = background;
+    this.scene.draw();
   }
 
   /**
