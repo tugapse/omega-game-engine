@@ -19,7 +19,9 @@
 ### Added
 
 - Grass that covers its ground: `GrassKind.blade` is a blade's width in metres. Such kinds have three levels of detail (many tufts in front of the camera, fewer and wider blades further away), stand on the slope, take the ground's colour at their foot, differ in height and tone over some metres, glow against the sun and shrink away at the edge of the grass.
+- `GrassKind.layers`: the terrain layers a kind of grass grows on, in place of the grass's own, for a low lawn on one and a meadow on another. `GrassKind.dry`: how many of its blades are dry. New kind Lawn.
 - `TerrainGrassBehaviour.carpet` and `carpetRadius`: short grass that fills the ground between the tufts near the camera.
+- `TerrainVegetationBehaviour.grown`: the species of the trees that grew, with their heights, crowns and trunks, also when they are props; `whenLoaded()` waits for those props.
 - `TerrainMaterial.groundColor(layer)`: the average colour of a layer's ground.
 - Behaviours draw gizmos in the editor's Scene view: `onDrawGizmos(gizmos)` always, `onDrawGizmosSelected(gizmos)` while the entity or one it is inside of is selected. `GizmoHelper` has a colour, a matrix, lines, rays, arrows, circles, boxes, spheres, capsules, meshes, frustums and labels; `GizmoRenderer` draws them over a scene, faint where something hides them. A game never calls them.
 - Renderers: `sortOrder` (when it is drawn among the transparent ones), `writeColor` (off, only its depth is drawn: a depth prepass, or an unseen thing that hides others) and `depthOffsetFactor` / `depthOffsetUnits` (`polygonOffset`). They are saved and shown in the inspector, so effects made of several layers need no renderer of their own.

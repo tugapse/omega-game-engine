@@ -44,6 +44,7 @@ uniform vec4 u_tipColor;
 #endif
 #ifdef GRASS_BLADES
 flat in vec3 v_ground;
+uniform float u_bladeDry;
 #endif
 
 @INCLUDE_UTIL_FUNC
@@ -96,7 +97,7 @@ void main() {
       vec3 tip = pow(u_tipColor.rgb + 0.0001, vec3(2.2)) * (0.7 + 0.6 * v_tint);
       vec3 blade = mix(baseColor.rgb, tip, up * up * u_tipColor.a);
       blade *= mix(vec3(0.72, 0.8, 0.8), vec3(1.28, 1.16, 1.0), own);
-      blade = mix(blade, vec3(0.34, 0.27, 0.1), step(0.93, own) * 0.65);
+      blade = mix(blade, vec3(0.34, 0.27, 0.1), step(1.0 - u_bladeDry, own) * 0.65);
       blade *= 0.9 + 0.2 * across;
       // It comes out of the ground in the ground's colour, in the shade of the others.
       baseColor.rgb = mix(v_ground, blade, smoothstep(0.0, 0.65, up)) * mix(1.0 - u_tipShade, 1.0, smoothstep(0.0, 0.6, up));

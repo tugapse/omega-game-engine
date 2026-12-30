@@ -5,6 +5,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import { BLADE_LEVELS, DEFAULT_TUFT, GRASS_PRESETS, GrassBlades, GroundTextures, INSTANCE_FLOATS, Instancing, TerrainGrassBehaviour, TerrainGrid, TerrainMaterial } from '../src';
+import { KindGroups } from '../src/terrain/grass/kind-groups';
 import { GrassField, GrassFieldView, GrassPart } from '../src/terrain/grass/grass-field';
 import { GrassPatches } from '../src/terrain/grass/grass-patches';
 import { GrassSlope } from '../src/terrain/grass/grass-slope';
@@ -114,6 +115,16 @@ describe('the tiles of grass', () => {
     field.refresh(view({ key: 'b', above: 30 }));
     expect(field.drawn).toBe(0);
     expect(dropped).toHaveBeenCalledTimes(all);
+  });
+});
+
+describe('kinds of grass on layers of their own', () => {
+  it('are planted apart from the ones that share the grass’s', () => {
+    const meadow = {}, dry = { layers: [] }, moss = { layers: [2, 0] }, lawn = { layers: [1] };
+    expect(KindGroups.of([meadow, lawn, dry, moss], [0, 2])).toEqual([
+      { layers: [0, 2], kinds: [meadow, dry, moss] },
+      { layers: [1], kinds: [lawn] },
+    ]);
   });
 });
 
