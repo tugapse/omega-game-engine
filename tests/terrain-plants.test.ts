@@ -6,6 +6,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import { vec3 } from 'gl-matrix';
+import { TerrainMasks } from '../src/terrain/terrain-masks';
 import {
   SceneEntity,
   TerrainBehaviour,
@@ -172,7 +173,7 @@ describe('TerrainBehaviour plants and relief', () => {
     t.paintPlantsAt('trees', vec3.fromValues(20, 5, 20), brush, 1, 'draw');
     const saved = t.saveChunks();
     // As 6.8 saved it: trees and grass only.
-    const wide = Uint8Array.from(atob(saved[0].plants!), (ch) => ch.charCodeAt(0));
+    const wide = TerrainMasks.fromText(saved[0].plants!);
     const old = new Uint8Array(wide.length / 2);
     for (let i = 0; i < wide.length / 4; i++) { old[i * 2] = wide[i * 4]; old[i * 2 + 1] = wide[i * 4 + 1]; }
     saved[0].plants = btoa(String.fromCharCode(...old));

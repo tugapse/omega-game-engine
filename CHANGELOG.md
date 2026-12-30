@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Terrains are saved much smaller: what is painted on them (layers, plants and their kinds) is written without its repeats, 5.6 MB as 0.7 MB in a painted world of 16 chunks. Scenes saved before open as they did; engines before this one do not read the new ones.
 - **Breaking**: a mesh on the GPU belongs to its renderer (`RendererBehaviour.gpuMesh`, a `GpuMesh`), no longer to its shader. `Shader.buffers`, `indexType`, `initBuffers`, `bindBuffers`, `bindVertexArray`, `unbindVertexArray`, `sharedBuffersOf`, `drawBatch`, `bindSkinAttributes`, `setBuffer` and `setIndices` are gone: use `gpuMesh.buffers`, `fill`, `bind` and `unbind`. Renderers of the same kind can share a shader, each with its own mesh.
 - **Breaking**: one shader serves renderers of every kind. What depends on the renderer (`SKINNED`, `INSTANCED`, `ALPHA_CUT`, `WIND`…) is no longer added to `Shader.defines`: each renderer asks for its `variant` (a `ShaderVariant`), and the shader has a program for each one, compiled the first time it is asked for. `Shader.initialize(variant)`, `select(variant)`, `isReady(variant)`; `ShadowShader.begin` takes the variant first.
 - **Breaking**: `Shader._shaderProgram` is `shaderProgram`, to read only. A subclass gets ready in `prepare()` instead of overriding `initialize()`. `Shader.SHADER_FUNCTIONS`, `preFetchFunctionsGlsl` and `withDefines` are `ShaderCode.includes`, `prefetch` and `withDefines`.
