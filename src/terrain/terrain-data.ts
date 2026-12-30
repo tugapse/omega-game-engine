@@ -79,6 +79,8 @@ export class TerrainChunkData {
    * 255 as if the ground suited them fully. Null while nothing is painted.
    */
   plants: Uint8Array | null = null;
+  /** Which one was painted (PaintedKinds), a byte for each of `plants`: 0 for any. Null while none was chosen. */
+  plantKinds: Uint8Array | null = null;
   /** Goes up on every change to the plants. */
   plantsVersion = 0;
   /**
@@ -221,6 +223,24 @@ export class TerrainChunkData {
     const j = Math.min(Math.max(Math.floor(v / texel), 0), s - 1);
     const b = this.plants[(j * s + i) * PLANT_CHANNELS + channel];
     return b < PLANTS_NEUTRAL ? b / PLANTS_NEUTRAL - 1 : (b - PLANTS_NEUTRAL) / (255 - PLANTS_NEUTRAL);
+  }
+
+  /**
+   * Which one is painted at local coordinates: its mark, 0 for any.
+   * @param channel The index of the plant channel (0-3).
+   */
+  plantKindAtLocal(u: number, v: number, channel: number): number {
+    if (!this.plantKinds) return 0;
+    const s = this.settings.splatResolution, texel = this.settings.size / s, at = (t: number) => Math.min(Math.max(Math.floor(t / texel), 0), s - 1);
+    return this.plantKinds[(at(v) * s + at(u)) * PLANT_CHANNELS + channel];
+  }
+
+  /** Replaces which ones are painted, or null for any. */
+  setPlantKinds(kinds: Uint8Array | null): void {
+    const n = this.settings.splatResolution ** 2 * PLANT_CHANNELS;
+    if (kinds && kinds.length !== n) throw new Error(`the painted kinds need ${n} bytes, got ${kinds.length}`);
+    this.plantKinds = kinds?.some((v) => v) ? kinds.slice() : null;
+    this.plantsVersion++;
   }
 
   /**
@@ -412,6 +432,13 @@ export class TerrainGrid {
     const [cx, cz] = this.cellAt(x, z);
     const c = this.get(cx, cz);
     return !!c && c.holeAtLocal(x - c.originX, z - c.originZ);
+  }
+
+  /** Which one is painted in at (x, z): its mark, 0 for any or where none is painted in. */
+  plantKindAt(x: number, z: number, channel: number): number {
+    const [cx, cz] = this.cellAt(x, z), c = this.get(cx, cz);
+    if (!c?.plantKinds || c.plantsAtLocal(x - c.originX, z - c.originZ, channel) <= 0) return 0;
+    return c.plantKindAtLocal(x - c.originX, z - c.originZ, channel);
   }
 
   /**

@@ -8,15 +8,16 @@
 // with its own layers.
 import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced-mesh-renderer-behaviour';
 import { Resources } from '../core/resources/resources';
+import { MarkedKind } from './painted-kinds';
 import { SceneEntity } from '../entities/entity';
 import { PropSet } from '../props/prop-set';
 import { PropVersions } from '../props/prop-versions';
 
 /** One prop in a behaviour's library. */
-export interface TerrainPropEntry {
+export interface TerrainPropEntry extends MarkedKind {
   /** The baked prop (`asset://<id>` of a .prop.bin), or `builtin:<name>` for one of the behaviour's own looks. */
   asset: string;
-  /** How common beside the other entries (1 = as common). */
+  /** How common beside the other entries (1 = as common; 0 only where it is painted by itself). */
   weight: number;
   /** The texture layers it grows on; empty: the behaviour's own layers. */
   layers: number[];
@@ -34,7 +35,7 @@ export interface TerrainPropEntry {
 export const BUILTIN_PROP = 'builtin:';
 
 /** Most entries a library holds (more are ignored). */
-export const MAX_PROP_ENTRIES = 8;
+export const MAX_PROP_ENTRIES = 16;
 
 /** Variants a scattered item may pick: wrapped round each prop's own count, so loading a prop never moves the others. */
 export const ENTRY_VARIANTS = 8;

@@ -47,6 +47,8 @@ export interface SavedTerrainChunk {
   holes?: string;
   /** The painted plants (TerrainChunkData.plants); absent when none are painted. */
   plants?: string;
+  /** Which ones they are (TerrainChunkData.plantKinds); absent when none was chosen. */
+  plantKinds?: string;
   /** The chunk's own biome (TerrainChunkData.biome); absent for none. */
   biome?: number;
 }
@@ -918,15 +920,16 @@ export class TerrainBehaviour extends EntityBehaviour {
    * @param brush The brush settings.
    * @param dt Delta time.
    * @param mode The painting mode (add, erase, restore).
+   * @param kind What to draw: the mark of one entry or kind (PaintedKinds), or 0 for any.
    * @returns True if any plant data was modified.
    */
-  paintPlantsAt(channel: PlantChannel, point: vec3, brush: BrushSettings, dt: number, mode: PlantPaintMode): boolean {
+  paintPlantsAt(channel: PlantChannel, point: vec3, brush: BrushSettings, dt: number, mode: PlantPaintMode, kind = 0): boolean {
     const local = this.toLocal(point);
     const scale = this.transform.worldScale?.[0] || 1;
     const b = { ...brush, radius: brush.radius / scale };
     const step = () => {
       this.history.saveAround(this.grid, local[0], local[2], b.radius);
-      return TerrainBrush.paintPlants(this.grid, PlantChannels.index(channel), local[0], local[2], b, dt, mode).length > 0;
+      return TerrainBrush.paintPlants(this.grid, PlantChannels.index(channel), local[0], local[2], b, dt, mode, kind).length > 0;
     };
     if (this.history.isOpen) return step();
     this.history.begin('plants');
@@ -944,10 +947,14 @@ export class TerrainBehaviour extends EntityBehaviour {
     for (const c of this.grid.all()) {
       if (!c.plants) continue;
       this.history.save(c);
-      if (!channel) { c.setPlants(null); continue; }
+      if (!channel) { c.setPlants(null); c.setPlantKinds(null); continue; }
       const mask = c.plants.slice(), k = PlantChannels.index(channel);
       for (let i = k; i < mask.length; i += PLANT_CHANNELS) mask[i] = PLANTS_NEUTRAL;
       c.setPlants(mask);
+      const kinds = c.plantKinds?.slice();
+      if (!kinds) continue;
+      for (let i = k; i < kinds.length; i += PLANT_CHANNELS) kinds[i] = 0;
+      c.setPlantKinds(kinds);
     }
     this.history.end();
   }
@@ -1233,6 +1240,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       splat: c.splat[0].some((v) => v) || c.splat[1].some((v) => v) ? [TerrainBytes.toBase64(c.splat[0]), TerrainBytes.toBase64(c.splat[1])] : undefined,
       holes: c.holes?.some((v) => v === 1) ? TerrainBytes.toBase64(TerrainBytes.packHoles(c.holes)) : undefined,
       plants: c.plants ? TerrainBytes.toBase64(c.plants) : undefined,
+      plantKinds: c.plantKinds ? TerrainBytes.toBase64(c.plantKinds) : undefined,
       biome: c.biome >= 0 ? c.biome : undefined,
     }));
   }
@@ -1298,6 +1306,10 @@ export class TerrainBehaviour extends EntityBehaviour {
           for (let i = 0; i < texels; i++) for (let k = 0; k < OLD_PLANT_CHANNELS; k++) wide[i * PLANT_CHANNELS + k] = mask[i * OLD_PLANT_CHANNELS + k];
           c.setPlants(wide);
         }
+      }
+      if (s.plantKinds) {
+        const kinds = TerrainBytes.fromBase64(s.plantKinds);
+        if (kinds.length === this.settings.splatResolution ** 2 * PLANT_CHANNELS) c.setPlantKinds(kinds);
       }
       c.heightVersion++;
       c.splatVersion++;

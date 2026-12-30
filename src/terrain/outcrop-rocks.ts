@@ -9,6 +9,7 @@ import { Smooth } from '../core/smooth';
 import { SeededRandom } from '../core/seeded-random';
 import { RockMesh } from './terrain-rock-mesh';
 import { PropEntries } from './prop-entries';
+import { PaintedKinds } from './painted-kinds';
 import { PlantChannels } from './plant-channels';
 
 /**
@@ -223,7 +224,8 @@ export class OutcropRocks {
       ground.cover(r.x, r.z, cover);
       entries.forEach((e, k) => { fits[k] = PropEntries.fit(e, cover, fallback, h, slope); });
       const hash = ((Math.sin(r.x * 12.9898 + r.z * 78.233) * 43758.5453) % 1 + 1) % 1;
-      const k = PropEntries.pick(fits, entries, hash);
+      const only = PaintedKinds.chosen(ground.grid.plantKindAt(r.x, r.z, ROCKS_CHANNEL), entries);
+      const k = only >= 0 ? only : PropEntries.pick(fits, entries, hash);
       if (k < 0) continue;
       const set = sets[k];
       if (entries[k].asset.startsWith(BUILTIN_PROP)) { builtin.push(r); continue; }

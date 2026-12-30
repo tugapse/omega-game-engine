@@ -1,4 +1,5 @@
 import { PropSet } from '../props/prop-set';
+import { PaintedKinds } from './painted-kinds';
 import { Smooth } from '../core/smooth';
 import { TerrainPropEntry, MAX_PROP_ENTRIES } from './terrain-prop-entries';
 
@@ -60,6 +61,8 @@ export class PropEntries {
       const heights = pair(r.heights);
       if (heights) entry.heights = heights;
       if (typeof r.slope === 'number' && Number.isFinite(r.slope)) entry.slope = r.slope;
+      const mark = PaintedKinds.read(r.mark);
+      if (mark) entry.mark = mark;
       out.push(entry);
       if (out.length >= MAX_PROP_ENTRIES) break;
     }
