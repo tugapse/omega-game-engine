@@ -45,7 +45,8 @@ export interface PropBinTexture {
 export interface PropBinHeader {
   category: 'tree' | 'grass' | 'stone' | 'rock';
   footprint: { height: number; radius: number; trunk: number; sink: number };
-  collision: { kind: 'none' | 'trunk' | 'sphere'; radius: number; minSize: number };
+  /** `hull`: the convex hull of the simplest mesh. */
+  collision: { kind: 'none' | 'trunk' | 'sphere' | 'hull'; radius: number; minSize: number };
   wind: 'none' | 'grass' | 'tree';
   shadows: boolean;
   /** Draw both sides of every triangle (blades, leaves). */
@@ -55,8 +56,8 @@ export interface PropBinHeader {
   /** The uvs go past the top and bottom of the textures, which repeat there (bark up a tree); absent: they end at their edges. */
   repeatsUp?: boolean;
   /**
-   * Height in metres at size 1, of trees and grass; absent: the terrain's own (`PROP_METRES.tree`, the
-   * grass's `height`). Grass with it is drawn as the terrain's blades are: on the slope and in the colour of its ground.
+   * Height in metres at size 1; absent: the terrain's own (`PROP_METRES`, the grass's `height`, the size of
+   * the outcrop). Grass with it is drawn as the terrain's blades are: on the slope and in the colour of its ground.
    */
   metres?: number;
   /** The average colour of grass (sRGB, 0 to 1), for the short grass around it. */

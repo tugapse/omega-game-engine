@@ -29,6 +29,7 @@ import { PackedPlant, PlantCell, PlantCells, PlantField, PlantGroup } from './pl
 import { PropDraws } from './prop-draws';
 import { PropEntries } from './prop-entries';
 import { Biomes } from './terrain-biomes';
+import { RockColliders, RockGroup } from './rock-colliders';
 import { DEFAULT_OUTCROPS, OutcropArea, OutcropGround, OutcropRocks } from './outcrop-rocks';
 
 /**
@@ -82,6 +83,8 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
   tile = 128;
   /** Tiles made a frame. */
   perFrame = 2;
+  /** Metres from the camera where props collide, by the collision they were baked with; 0 for none. */
+  colliderReach = 40;
   /** Waits for a stroke to end before making the tiles it changed. */
   holdDuringStrokes = true;
   /**
@@ -95,6 +98,8 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
   private library: PropLibrary;
   /** Draws the props' rocks; made with the first. */
   private field: PlantField | null = null;
+  /** Collisions of the props' rocks near the camera; made with the first. */
+  private rockColliders: RockColliders | null = null;
   private readonly propLooks = new Map<string, PlantGroup>();
   private looksMade = 0;
   private propsKey = '';
@@ -111,7 +116,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
   constructor(public gl: WebGL2RenderingContext) {
     super();
     this.library = new PropLibrary(gl);
-    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tiles', 'meshes', 'renderers', 'looks', 'dirty', 'version', 'library', 'entries', 'field', 'propLooks', 'looksMade', 'propsKey');
+    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tiles', 'meshes', 'renderers', 'looks', 'dirty', 'version', 'library', 'entries', 'field', 'rockColliders', 'propLooks', 'looksMade', 'propsKey');
   }
 
   /**
@@ -172,6 +177,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
   rebuild(): void {
     this.tiles.clear();
     this.field?.destroy();
+    this.rockColliders?.clear();
     this.dirty = true;
     this.version++;
   }
@@ -258,6 +264,9 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
       this.field?.set(id, []);
     }
     field.settle();
+    const colliders = (this.rockColliders ??= new RockColliders(this.parent!));
+    if (this.dirty) colliders.invalidate();
+    colliders.sync(local[0], local[2], this.colliderReach, () => this.rockGroups());
     if (this.dirty) this.upload();
   }
 
@@ -269,6 +278,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
     this.dropRenderers();
     this.field?.destroy();
     this.field = null;
+    this.rockColliders?.clear();
     this.tiles.clear();
     super.destroy();
   }
@@ -338,6 +348,17 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
       }
       renderer.setInstances(data, n / INSTANCE_FLOATS);
     });
+  }
+
+  /** The props' rocks of every tile. */
+  private *rockGroups(): Generator<RockGroup> {
+    const enabled = this.entries.filter((e) => e.enabled);
+    for (const { props } of this.tiles.values()) {
+      for (const [key, data] of props) {
+        const [k, variant] = key.split(':').map(Number), set = enabled[k] ? this.library.get(enabled[k].asset) : null;
+        if (set?.lods.length) yield { set, variant, data };
+      }
+    }
   }
 
   /** A tile's prop rocks, cut into cells with their looks. */

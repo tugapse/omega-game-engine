@@ -1,7 +1,7 @@
 import { PropSet } from '../props/prop-set';
 import { PaintedKinds } from './painted-kinds';
 import { Smooth } from '../core/smooth';
-import { TerrainPropEntry, MAX_PROP_ENTRIES } from './terrain-prop-entries';
+import { TerrainPropEntry, MAX_PROP_ENTRIES, PROP_METRES } from './terrain-prop-entries';
 
 /** The entries of a terrain's library: reading them, their size and where they grow. */
 export class PropEntries {
@@ -17,6 +17,12 @@ export class PropEntries {
     if (!f) return 1;
     const across = by === 'height' ? f.height : f.radius * 2;
     return across > 0 ? metres / across : 1;
+  }
+
+  /** Metres of one unit of small stones at size 1: what their file says, or `PROP_METRES.stone` across. */
+  static ofStone(set: PropSet): number {
+    const { metres } = set.header;
+    return metres ? PropEntries.unit(set, metres, 'height') : PropEntries.unit(set, PROP_METRES.stone, 'width');
   }
 
   /**

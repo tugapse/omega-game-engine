@@ -14,10 +14,13 @@
 - The wind, the darker foot, the fade and the other parts of an `InstancedMeshRendererBehaviour` may change after it started.
 
 - New grass (`TerrainGrassBehaviour`) starts with the Meadow kind and 8 tufts a square metre, and the grass presets have thin blades. Grass saved in scenes keeps its kinds, density and shape. `EngineQuality`'s grass densities went up to match.
-- The generated grass ground is drawn as blades lying over each other.
+- The generated grounds are drawn as they are seen from above: blades of grass, stones one by one on gravel, clods and pebbles on dirt, broken beds on rock, ripples and grains on sand. Steep ground shows its relief too: the normal maps are seen from the sides, as the colours were.
 
 ### Added
 
+- Rocks and stones from props that tell their size (`PropBinHeader.metres`) are that big on a terrain, whatever the size of the outcrop: a boulder as tall as a person or a cliff. They sit on the lowest ground under them and do not stand inside each other. Props baked without it are sized as before.
+- Collision `hull` in a baked prop's header: the convex hull of its simplest mesh (`PropHull`). The rocks of outcrops collide near the camera (`TerrainOutcropsBehaviour.colliderReach`, 40 m).
+- Two more generated grounds, `forest` (fallen leaves and needles) and `cobble`.
 - One tree, grass or rock can be painted by itself: `paintPlantsAt` takes the `mark` of an entry or of a kind of grass, and only that one grows there, whatever the ground is (`PaintedKinds`, `TerrainChunkData.plantKinds`). An entry with `weight` 0 grows only where it is painted. A library holds up to 16 entries.
 - Grass that covers its ground: `GrassKind.blade` is a blade's width in metres. Such kinds have three levels of detail (many tufts in front of the camera, fewer and wider blades further away), stand on the slope, take the ground's colour at their foot, differ in height and tone over some metres, glow against the sun and shrink away at the edge of the grass.
 - `GrassKind.layers`: the terrain layers a kind of grass grows on, in place of the grass's own, for a low lawn on one and a meadow on another. `GrassKind.dry`: how many of its blades are dry. New kind Lawn.

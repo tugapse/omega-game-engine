@@ -93,6 +93,9 @@ export interface OutcropArea {
 /** Outcrop entries that name no layers grow on any. */
 export const ANY_LAYER = [0, 1, 2, 3, 4, 5, 6, 7];
 
+/** Rocks with a size of their own: how close two may stand (a share of their radii), how far down a slope pulls one and how much of `sink` they take (shares of their height). */
+const APART = 0.5, MOST_SUNK = 0.7, SHALLOW = 0.25;
+
 /** Places groups of rocks on the ground. */
 export class OutcropRocks {
   /**
@@ -201,6 +204,13 @@ export class OutcropRocks {
     return out;
   }
 
+  /** The lowest ground under something `reach` wide, so that no side of it hangs in the air; at most `most` under `height`. */
+  private static seat(grid: TerrainGrid, x: number, z: number, reach: number, height: number, most: number): number {
+    let low = height;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) low = Math.min(low, grid.heightAt(x + dx * reach, z + dz * reach) ?? height);
+    return Math.max(low, height - most);
+  }
+
   /**
    * Gives each rock of an outcrop to a library entry, by how well its place
    * suits each (layers, heights, slope) times its weight; a rock no entry suits
@@ -216,7 +226,7 @@ export class OutcropRocks {
   static entryInstances(rocks: OutcropRock[], entries: TerrainPropEntry[], sets: (PropSet | null)[], ground: OutcropGround, layers: number[], sink: number): { builtin: OutcropRock[]; props: Map<string, Float32Array> } {
     const builtin: OutcropRock[] = [], lists = new Map<string, number[]>();
     const cover = new Float32Array(8), normal = vec3.create(), fits = new Float32Array(entries.length);
-    const fallback = layers.length ? layers : ANY_LAYER;
+    const fallback = layers.length ? layers : ANY_LAYER, placed: [number, number, number][] = [];
     for (const r of rocks) {
       const h = ground.grid.heightAt(r.x, r.z) ?? r.y;
       const n = ground.grid.normalAt(r.x, r.z, normal as any);
@@ -230,12 +240,20 @@ export class OutcropRocks {
       const set = sets[k];
       if (entries[k].asset.startsWith(BUILTIN_PROP)) { builtin.push(r); continue; }
       if (!set?.lods.length) continue;
-      const f = set.header.footprint, [lo, hi] = entries[k].size;
-      const s = (r.width / Math.max(f.radius, 0.01)) * (lo + (hi - lo) * ((hash * 7.13) % 1));
+      const f = set.header.footprint, { metres } = set.header, [lo, hi] = entries[k].size, size = lo + (hi - lo) * ((hash * 7.13) % 1);
+      const s = (metres ? PropEntries.unit(set, metres, 'height') : r.width / Math.max(f.radius, 0.01)) * size;
+      let y = h - s * f.height * sink;
+      if (metres) {
+        // As big as they are, whatever the outcrop: the ones that would stand inside another are left out.
+        const reach = s * f.radius;
+        if (placed.some(([x, z, other]) => Math.hypot(r.x - x, r.z - z) < (reach + other) * APART)) continue;
+        placed.push([r.x, r.z, reach]);
+        y = OutcropRocks.seat(ground.grid, r.x, r.z, reach * 0.6, h, s * f.height * MOST_SUNK) - s * (f.sink + f.height * sink * SHALLOW);
+      }
       const key = `${k}:${r.variant % set.lods.length}`;
       let list = lists.get(key);
       if (!list) lists.set(key, (list = []));
-      list.push(r.x, h - s * f.height * sink, r.z, r.turn, s, s, 0.5, 0);
+      list.push(r.x, y, r.z, r.turn, s, s, 0.5, 0);
     }
     const props = new Map<string, Float32Array>();
     for (const [key, list] of lists) props.set(key, new Float32Array(list));
