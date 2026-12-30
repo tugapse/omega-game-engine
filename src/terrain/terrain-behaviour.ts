@@ -36,6 +36,7 @@ import { Heightmaps } from './terrain-heightmap';
 import { ChunkMesh } from './terrain-mesh';
 import { CaveMesher } from './cave-mesher';
 import { TerrainBytes } from './terrain-bytes';
+import { TerrainMasks } from './terrain-masks';
 
 /** A chunk as saved: its cell and its data in base64 (16-bit heights, RGBA splats). */
 export interface SavedTerrainChunk {
@@ -1238,10 +1239,10 @@ export class TerrainBehaviour extends EntityBehaviour {
       cz: c.cz,
       heights: TerrainBytes.toBase64(new Uint8Array(TerrainHeights.encode(c.heights, range).buffer)),
       // Unpainted chunks (most) keep no splat.
-      splat: c.splat[0].some((v) => v) || c.splat[1].some((v) => v) ? [TerrainBytes.toBase64(c.splat[0]), TerrainBytes.toBase64(c.splat[1])] : undefined,
+      splat: c.splat[0].some((v) => v) || c.splat[1].some((v) => v) ? [TerrainMasks.toText(c.splat[0]), TerrainMasks.toText(c.splat[1])] : undefined,
       holes: c.holes?.some((v) => v === 1) ? TerrainBytes.toBase64(TerrainBytes.packHoles(c.holes)) : undefined,
-      plants: c.plants ? TerrainBytes.toBase64(c.plants) : undefined,
-      plantKinds: c.plantKinds ? TerrainBytes.toBase64(c.plantKinds) : undefined,
+      plants: c.plants ? TerrainMasks.toText(c.plants) : undefined,
+      plantKinds: c.plantKinds ? TerrainMasks.toText(c.plantKinds) : undefined,
       biome: c.biome >= 0 ? c.biome : undefined,
     }));
   }
@@ -1292,13 +1293,13 @@ export class TerrainBehaviour extends EntityBehaviour {
       const bytes = TerrainBytes.fromBase64(s.heights);
       TerrainHeights.decode(new Uint16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2), this.settings.heightRange, c.heights);
       if (s.splat) {
-        c.splat[0].set(TerrainBytes.fromBase64(s.splat[0]).subarray(0, c.splat[0].length));
-        c.splat[1].set(TerrainBytes.fromBase64(s.splat[1]).subarray(0, c.splat[1].length));
+        c.splat[0].set(TerrainMasks.fromText(s.splat[0]).subarray(0, c.splat[0].length));
+        c.splat[1].set(TerrainMasks.fromText(s.splat[1]).subarray(0, c.splat[1].length));
       }
       if (typeof s.biome === 'number' && s.biome >= 0) c.biome = s.biome;
       if (s.holes) c.setHoles(TerrainBytes.unpackHoles(TerrainBytes.fromBase64(s.holes), this.settings.resolution ** 2));
       if (s.plants) {
-        const mask = TerrainBytes.fromBase64(s.plants);
+        const mask = TerrainMasks.fromText(s.plants);
         const texels = this.settings.splatResolution ** 2;
         if (mask.length === texels * PLANT_CHANNELS) c.setPlants(mask);
         else if (mask.length === texels * OLD_PLANT_CHANNELS) {
@@ -1309,7 +1310,7 @@ export class TerrainBehaviour extends EntityBehaviour {
         }
       }
       if (s.plantKinds) {
-        const kinds = TerrainBytes.fromBase64(s.plantKinds);
+        const kinds = TerrainMasks.fromText(s.plantKinds);
         if (kinds.length === this.settings.splatResolution ** 2 * PLANT_CHANNELS) c.setPlantKinds(kinds);
       }
       c.heightVersion++;
