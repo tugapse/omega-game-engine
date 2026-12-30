@@ -45,7 +45,7 @@ export const ENTRY_VARIANTS = 8;
  * baked in prop units (a tree 1 high, a model 1 across), not metres.
  */
 export const PROP_METRES = {
-  /** A tree's height. */
+  /** A tree's height, when its file does not tell (`PropBinHeader.metres`). */
   tree: 9,
   /** A stone's width. */
   stone: 0.25,

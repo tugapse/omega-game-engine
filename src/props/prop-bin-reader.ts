@@ -54,6 +54,8 @@ export interface PropBinHeader {
   alphaCutoff?: number;
   /** The uvs go past the top and bottom of the textures, which repeat there (bark up a tree); absent: they end at their edges. */
   repeatsUp?: boolean;
+  /** A tree's height in metres at size 1; absent: the terrain's own (`PROP_METRES.tree`). */
+  metres?: number;
   /** Start distance (metres) of levels of detail 1… */
   lod: number[];
   variants: number;
