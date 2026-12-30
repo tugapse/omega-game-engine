@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Shader graph: `{ kind: 'hdr' }` in `GraphPropertyControl` for HDR colour properties with intensity.
+
 ## 10.0.0 (2026-12-30)
 
 ### Changed
