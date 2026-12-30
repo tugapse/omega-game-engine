@@ -54,6 +54,7 @@
 
 ### Fixed
 
+- Clouds of an atmosphere are drawn right on NVIDIA GPUs, where they were smeared into streaks: the driver read the two halves of a hash in `cloud-map.frag` wrong.
 - The behaviours of a scene's main camera ran twice a frame in a game, so a camera's script moved at twice its speed.
 - Outcrops lie along the hillside, as they were meant to: they ran down it, with their narrow side out of the slope.
 - Rocks of a terrain's library appear as soon as their props load: the ground made before that stayed without them.
